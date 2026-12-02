@@ -1,0 +1,3086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contractor &amp; Cost Estimator — Data Sheet 04</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (Bold Display) + Plus Jakarta Sans (Clean UI) + JetBrains Mono (Numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Fredoka"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Diagonal Yellow-and-Black Caution Hazard Stripes */
+    .caution-stripe {
+      background: repeating-linear-gradient(
+        -45deg,
+        #FACC15,
+        #FACC15 14px,
+        #090D16 14px,
+        #090D16 28px
+      );
+    }
+
+    .caution-stripe-thin {
+      background: repeating-linear-gradient(
+        -45deg,
+        #FACC15,
+        #FACC15 8px,
+        #090D16 8px,
+        #090D16 16px
+      );
+    }
+
+    /* Tactile 3D Chunky Button Physics */
+    .chunky-btn {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .chunky-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    /* Custom Construction Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 14px;
+      border-radius: 999px;
+      background: #1E293B;
+      outline: none;
+      border: 2px solid #F97316;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #FACC15;
+      border: 4px solid #090D16;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #EA580C;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #FACC15;
+      border: 4px solid #090D16;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #EA580C;
+    }
+
+    /* Hide scrollbar on roadmap strip while allowing smooth touch swipe */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-[#090D16] text-slate-100 font-sans min-h-screen flex flex-col selection:bg-yellow-400 selection:text-slate-950">
+
+  <!-- =================================================================
+       TOP STICKY CONTRACTOR HUD (COST ONLY — NO BUDGETS OR TIMERS)
+  ================================================================== -->
+  <header class="sticky top-0 z-40 bg-slate-950 border-b-4 border-orange-500 shadow-2xl">
+    <!-- Top Hazard Caution Bar -->
+    <div class="h-2.5 w-full caution-stripe"></div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 space-y-2.5">
+      <!-- Row 1: Foreman Mascot, Title & 3 Live Cost-Only Stat Readouts -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Left: Hard-Hat Foreman SVG + Title Badges -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="p-1 rounded-2xl caution-stripe-thin border-2 border-yellow-400 shadow-lg shrink-0">
+            <div class="w-11 h-11 rounded-xl bg-orange-500 flex items-center justify-center">
+              <svg viewBox="0 0 64 64" class="w-9 h-9" aria-hidden="true">
+                <!-- Hard Hat -->
+                <path d="M12 28 C12 14, 52 14, 52 28 Z" fill="#FACC15" stroke="#090D16" stroke-width="3.5" />
+                <rect x="7" y="26" width="50" height="6" rx="3" fill="#EA580C" stroke="#090D16" stroke-width="3" />
+                <rect x="28" y="13" width="8" height="13" rx="2" fill="#FEF08A" stroke="#090D16" stroke-width="2.5" />
+                <!-- Face -->
+                <rect x="16" y="32" width="32" height="22" rx="9" fill="#FDE68A" stroke="#090D16" stroke-width="3.5" />
+                <!-- Safety Glasses -->
+                <rect x="19" y="36" width="11" height="8" rx="2" fill="#FACC15" stroke="#090D16" stroke-width="2.5" />
+                <rect x="34" y="36" width="11" height="8" rx="2" fill="#FACC15" stroke="#090D16" stroke-width="2.5" />
+                <line x1="30" y1="39" x2="34" y2="39" stroke="#090D16" stroke-width="2.5" />
+                <!-- Smile -->
+                <path d="M26 47 Q32 52 38 47" fill="none" stroke="#090D16" stroke-width="3" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-orange-500 text-slate-950 font-black text-xs uppercase tracking-wider">
+                CONTRACTOR &amp; COST STUDIO
+              </span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-yellow-400 text-slate-950 font-black text-xs uppercase tracking-wider">
+                Data Sheet 04 • Slide 04
+              </span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-900 border border-yellow-400/70 text-yellow-300 font-extrabold text-[11px]">
+                🛡️ 7th-Grade Safe-Filter ON
+              </span>
+            </div>
+            <div id="hud-project-name" class="font-display font-bold text-base sm:text-lg text-white truncate mt-0.5">
+              Merrimack Community Adventure Plaza
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 3 Live Cost-Only Readouts -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- 1. Hard Construction (Yellow Pill) -->
+          <div class="px-3 py-1.5 rounded-xl bg-yellow-400 text-slate-950 border-4 border-b-[6px] border-yellow-600 shadow">
+            <div class="text-[10px] font-black uppercase tracking-wider text-slate-900">Hard Construction</div>
+            <div id="hud-hard-cost" class="font-mono font-extrabold text-sm sm:text-base leading-tight">$0</div>
+          </div>
+
+          <!-- 2. Permits & Eng. 20% (Orange Pill) -->
+          <div class="px-3 py-1.5 rounded-xl bg-orange-500 text-slate-950 border-4 border-b-[6px] border-orange-700 shadow">
+            <div class="text-[10px] font-black uppercase tracking-wider text-slate-950">Permits &amp; Eng. (20%)</div>
+            <div id="hud-permit-cost" class="font-mono font-extrabold text-sm sm:text-base leading-tight">$0</div>
+          </div>
+
+          <!-- 3. TOTAL BUILD COST (Giant Glowing Caution-Yellow & Orange Badge) -->
+          <div class="px-3.5 sm:px-4 py-1.5 rounded-2xl bg-slate-900 border-4 border-b-[6px] border-yellow-400 ring-2 ring-orange-500 shadow-[0_0_24px_rgba(250,204,21,0.28)] flex items-center gap-2.5">
+            <span class="text-xl sm:text-2xl hidden sm:inline">🏗️</span>
+            <div>
+              <div class="text-[10px] font-black uppercase tracking-widest text-yellow-400">TOTAL BUILD COST</div>
+              <div id="hud-total-cost" class="font-mono font-extrabold text-lg sm:text-2xl text-white leading-tight">$0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Clickable 9-Step Horizontal Roadmap Pill Strip -->
+      <nav aria-label="9-Step Construction Customization Roadmap" id="roadmap-strip"
+        class="flex lg:grid lg:grid-cols-9 gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Rendered dynamically by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- =================================================================
+       MAIN WORKSPACE CONTAINER
+  ================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- Inline Notification Banner (Replaces alert / confirm) -->
+    <div id="toast-banner" class="hidden mb-4 p-3.5 rounded-2xl border-4 font-bold text-sm flex items-center justify-between gap-3 shadow-xl">
+      <div class="flex items-center gap-2.5">
+        <span id="toast-icon" class="text-xl">⚠️</span>
+        <span id="toast-message">Notification</span>
+      </div>
+      <button type="button" onclick="hideToast()" class="px-2.5 py-1 rounded-lg bg-black/25 hover:bg-black/40 font-black text-xs cursor-pointer">
+        ✕
+      </button>
+    </div>
+
+    <!-- =================================================================
+         STEP 01 — PROJECT & LOT SIZE
+    ================================================================== -->
+    <section id="step-1" class="step-panel rounded-3xl overflow-hidden border-4 border-yellow-400 bg-[#0F172A] shadow-2xl">
+      <div class="bg-orange-500 text-slate-950 px-5 py-4 border-b-4 border-slate-950 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-slate-950 text-yellow-400 text-xs font-black uppercase tracking-wider">
+            Step 01 of 09 • Site Foundation
+          </span>
+          <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">Project &amp; Lot Size</h1>
+          <p class="text-slate-950/90 text-xs sm:text-sm font-bold">
+            Name your public space, set your lot acreage, and choose your land clearing &amp; perimeter fence materials.
+          </p>
+        </div>
+        <span class="text-4xl sm:text-5xl">📐</span>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-5">
+        <!-- 1. Public Space Name -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-950 border-4 border-b-[6px] border-yellow-400 space-y-2">
+          <label for="inp-project-name" class="block text-xs font-black uppercase tracking-wider text-yellow-400">
+            1. Public Space Official Name
+          </label>
+          <input id="inp-project-name" type="text" maxlength="48" autocomplete="off"
+            value="Merrimack Community Adventure Plaza"
+            placeholder="Type your public space name..."
+            oninput="handleProjectNameInput(this)"
+            class="w-full px-4 py-3 rounded-xl border-4 border-orange-500 focus:border-yellow-400 bg-slate-900 font-display font-bold text-xl sm:text-2xl text-white placeholder:text-slate-500 outline-none" />
+        </div>
+
+        <!-- 2. Acreage Stepper & Slider + Auto Sq Ft & Perimeter Conversion -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-950 border-4 border-b-[6px] border-orange-500 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-orange-400">2. Total Lot Acreage</span>
+              <h2 class="font-display font-bold text-lg sm:text-xl text-white">
+                How many acres is your build site?
+              </h2>
+            </div>
+
+            <!-- Stepper Controls -->
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepValue('acreage', -0.5, 0.5, 10.0)"
+                class="chunky-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-yellow-400 font-mono font-extrabold text-xl cursor-pointer">
+                −
+              </button>
+              <div class="px-4 py-2 rounded-xl bg-yellow-400 text-slate-950 border-2 border-slate-950 font-mono font-extrabold text-lg">
+                <span id="s1-acreage-val">2.0</span> Acres
+              </div>
+              <button type="button" onclick="stepValue('acreage', 0.5, 0.5, 10.0)"
+                class="chunky-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-yellow-400 font-mono font-extrabold text-xl cursor-pointer">
+                +
+              </button>
+            </div>
+          </div>
+
+          <input id="slider-acreage" type="range" min="0.5" max="10.0" step="0.5" value="2.0"
+            oninput="setNumericState('acreage', parseFloat(this.value))" class="w-full" />
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-300 pt-1">
+            <span>
+              Total Lot Area: <strong id="s1-lot-sqft" class="font-mono text-yellow-400">87,120 sq ft</strong> (1 acre = 43,560 sq ft)
+            </span>
+            <span>
+              Auto Lot Perimeter: <strong id="s1-perimeter-ft" class="font-mono text-orange-400">1,181 linear ft</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- 3. Land Clearing & Grading Material Choice (3 Cards) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black uppercase tracking-wider text-yellow-400">
+              3. Land Clearing &amp; Grading Material (Multiplies <span id="s1-grade-mult" class="font-mono">2.0</span> Acres)
+            </span>
+          </div>
+          <div id="s1-grading-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- 4. Perimeter Fencing Material Choice (4 Cards) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black uppercase tracking-wider text-orange-400">
+              4. Perimeter Fencing Material (Multiplies <span id="s1-fence-mult" class="font-mono">1,181</span> Linear Ft)
+            </span>
+          </div>
+          <div id="s1-fence-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-end pt-2">
+          <button type="button" onclick="goStep(2)"
+            class="chunky-btn w-full sm:w-auto px-8 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-4 border-b-[6px] border-orange-600 text-slate-950 font-display font-bold text-lg sm:text-xl cursor-pointer">
+            Next: Ground Surfaces &amp; Paving (Step 02) ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         STEP 02 — GROUND SURFACES & PAVING
+    ================================================================== -->
+    <section id="step-2" class="hidden step-panel rounded-3xl overflow-hidden border-4 border-orange-500 bg-[#0F172A] shadow-2xl">
+      <div class="bg-yellow-400 text-slate-950 px-5 py-4 border-b-4 border-slate-950 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-slate-950 text-yellow-400 text-xs font-black uppercase tracking-wider">
+            Step 02 of 09 • Hardscape &amp; Walkways
+          </span>
+          <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">Ground Surfaces &amp; Paving</h1>
+          <p class="text-slate-950/90 text-xs sm:text-sm font-bold">
+            Set your paved plaza &amp; walkway area, then pick your paving surface material and crosswalk striping package.
+          </p>
+        </div>
+        <span class="text-4xl sm:text-5xl">🛣️</span>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-5">
+        <!-- 1. Paved Plaza & Walkway Area Stepper/Slider -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-950 border-4 border-b-[6px] border-yellow-400 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-yellow-400">1. Paved Plaza &amp; Walkway Area</span>
+              <h2 class="font-display font-bold text-lg sm:text-xl text-white">
+                How many square feet will be paved for plazas, parking &amp; paths?
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepValue('pavedSqFt', -1000, 1000, 80000)"
+                class="chunky-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-yellow-400 font-mono font-extrabold text-xl cursor-pointer">
+                −
+              </button>
+              <div class="px-4 py-2 rounded-xl bg-orange-500 text-slate-950 border-2 border-slate-950 font-mono font-extrabold text-lg">
+                <span id="s2-paved-val">15,000</span> sq ft
+              </div>
+              <button type="button" onclick="stepValue('pavedSqFt', 1000, 1000, 80000)"
+                class="chunky-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-yellow-400 font-mono font-extrabold text-xl cursor-pointer">
+                +
+              </button>
+            </div>
+          </div>
+
+          <input id="slider-pavedSqFt" type="range" min="1000" max="80000" step="1000" value="15000"
+            oninput="setNumericState('pavedSqFt', parseInt(this.value, 10))" class="w-full" />
+        </div>
+
+        <!-- 2. Surface Material Choice (4 Cards) -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-yellow-400">
+            2. Ground Surface Material (Multiplies <span id="s2-surf-mult" class="font-mono">15,000</span> sq ft)
+          </span>
+          <div id="s2-surface-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- 3. Curbs & Crosswalk Striping Package (3 Cards) -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-orange-400">
+            3. Curbs &amp; Crosswalk Striping Package
+          </span>
+          <div id="s2-curb-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" onclick="goStep(1)"
+            class="chunky-btn px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-white font-display font-bold text-base sm:text-lg cursor-pointer">
+            ⬅ Back: Lot &amp; Fence
+          </button>
+          <button type="button" onclick="goStep(3)"
+            class="chunky-btn px-8 py-4 rounded-2xl bg-orange-500 hover:bg-orange-400 border-4 border-b-[6px] border-yellow-400 text-slate-950 font-display font-bold text-lg sm:text-xl cursor-pointer">
+            Next: Landscaping &amp; Shade (Step 03) ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         STEP 03 — LANDSCAPING & SHADE
+    ================================================================== -->
+    <section id="step-3" class="hidden step-panel rounded-3xl overflow-hidden border-4 border-yellow-400 bg-[#0F172A] shadow-2xl">
+      <div class="bg-orange-500 text-slate-950 px-5 py-4 border-b-4 border-slate-950 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-slate-950 text-yellow-400 text-xs font-black uppercase tracking-wider">
+            Step 03 of 09 • Green Space &amp; Canopies
+          </span>
+          <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">Landscaping &amp; Shade</h1>
+          <p class="text-slate-950/90 text-xs sm:text-sm font-bold">
+            Customize your green space square footage, turf material, shade trees, timber pergolas, and smart drip irrigation.
+          </p>
+        </div>
+        <span class="text-4xl sm:text-5xl">🌳</span>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-5">
+        <!-- 1. Landscaped Green Space Area Stepper/Slider -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-950 border-4 border-b-[6px] border-orange-500 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-orange-400">1. Landscaped Green Space Area</span>
+              <h2 class="font-display font-bold text-lg sm:text-xl text-white">
+                How many square feet of lawns, gardens &amp; green zones?
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepValue('greenSqFt', -1000, 1000, 100000)"
+                class="chunky-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-yellow-400 font-mono font-extrabold text-xl cursor-pointer">
+                −
+              </button>
+              <div class="px-4 py-2 rounded-xl bg-yellow-400 text-slate-950 border-2 border-slate-950 font-mono font-extrabold text-lg">
+                <span id="s3-green-val">25,000</span> sq ft
+              </div>
+              <button type="button" onclick="stepValue('greenSqFt', 1000, 1000, 100000)"
+                class="chunky-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-yellow-400 font-mono font-extrabold text-xl cursor-pointer">
+                +
+              </button>
+            </div>
+          </div>
+
+          <input id="slider-greenSqFt" type="range" min="1000" max="100000" step="1000" value="25000"
+            oninput="setNumericState('greenSqFt', parseInt(this.value, 10))" class="w-full" />
+        </div>
+
+        <!-- 2. Ground Cover & Turf Material (4 Cards) -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-yellow-400">
+            2. Ground Cover &amp; Turf Material (Multiplies <span id="s3-turf-mult" class="font-mono">25,000</span> sq ft)
+          </span>
+          <div id="s3-turf-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- 3. Shade Trees Stepper, Pergola Canopies Stepper & Irrigation Toggle -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Mature Shade Trees -->
+          <div class="p-4 rounded-2xl bg-slate-950 border-4 border-b-[6px] border-slate-800 flex flex-col justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-lg bg-yellow-400 text-slate-950 font-black text-[11px] uppercase">
+                $850 / Tree
+              </span>
+              <h3 class="font-display font-bold text-lg text-white mt-1.5">🌲 Mature Shade Trees</h3>
+              <p class="text-xs text-slate-400 mt-0.5">14-ft tall oak &amp; maple shade trees planted with root guards.</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="stepValue('shadeTrees', -1, 0, 40)"
+                  class="chunky-btn w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-yellow-400 font-mono font-extrabold text-lg cursor-pointer">−</button>
+                <span id="s3-trees-qty" class="font-mono font-extrabold text-lg text-white w-8 text-center">10</span>
+                <button type="button" onclick="stepValue('shadeTrees', 1, 0, 40)"
+                  class="chunky-btn w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-yellow-400 font-mono font-extrabold text-lg cursor-pointer">+</button>
+              </div>
+              <span id="s3-trees-total" class="font-mono font-extrabold text-base text-yellow-400">$8,500</span>
+            </div>
+          </div>
+
+          <!-- Timber Shade Pergola Canopies -->
+          <div class="p-4 rounded-2xl bg-slate-950 border-4 border-b-[6px] border-slate-800 flex flex-col justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-lg bg-orange-500 text-slate-950 font-black text-[11px] uppercase">
+                $6,500 / Pergola
+              </span>
+              <h3 class="font-display font-bold text-lg text-white mt-1.5">⛱️ Timber Shade Pergolas</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Heavy cedar beam shade canopies over seating &amp; hangout spots.</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="stepValue('pergolas', -1, 0, 12)"
+                  class="chunky-btn w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-yellow-400 font-mono font-extrabold text-lg cursor-pointer">−</button>
+                <span id="s3-pergolas-qty" class="font-mono font-extrabold text-lg text-white w-8 text-center">2</span>
+                <button type="button" onclick="stepValue('pergolas', 1, 0, 12)"
+                  class="chunky-btn w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-yellow-400 font-mono font-extrabold text-lg cursor-pointer">+</button>
+              </div>
+              <span id="s3-pergolas-total" class="font-mono font-extrabold text-base text-yellow-400">$13,000</span>
+            </div>
+          </div>
+
+          <!-- Toggle Add-on: Smart Drip Irrigation -->
+          <button type="button" id="btn-irrigation-toggle" onclick="toggleBooleanState('irrigation')"
+            class="chunky-btn p-4 rounded-2xl border-4 border-b-[6px] text-left flex flex-col justify-between gap-3 cursor-pointer">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span id="s3-irrig-badge" class="px-2.5 py-0.5 rounded-lg font-black text-[11px] uppercase">INCLUDED</span>
+                <span class="font-mono font-extrabold text-xs text-orange-300">$1.75 / sq ft</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white mt-1.5">💧 Underground Smart Drip Irrigation</h3>
+              <p class="text-xs text-slate-300 mt-0.5">Weather-sensor underground sprinklers across all <span id="s3-irrig-sqft" class="font-mono">25,000</span> landscaped sq ft.</p>
+            </div>
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400">Add-On Cost:</span>
+              <span id="s3-irrig-total" class="font-mono font-extrabold text-base text-yellow-400">$43,750</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" onclick="goStep(2)"
+            class="chunky-btn px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-white font-display font-bold text-base sm:text-lg cursor-pointer">
+            ⬅ Back: Ground Surfaces
+          </button>
+          <button type="button" onclick="goStep(4)"
+            class="chunky-btn px-8 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-4 border-b-[6px] border-orange-600 text-slate-950 font-display font-bold text-lg sm:text-xl cursor-pointer">
+            Next: Main Building Shell &amp; Roof (Step 04) ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         STEP 04 — MAIN BUILDING SHELL & ROOF
+    ================================================================== -->
+    <section id="step-4" class="hidden step-panel rounded-3xl overflow-hidden border-4 border-orange-500 bg-[#0F172A] shadow-2xl">
+      <div class="bg-yellow-400 text-slate-950 px-5 py-4 border-b-4 border-slate-950 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-slate-950 text-yellow-400 text-xs font-black uppercase tracking-wider">
+            Step 04 of 09 • Structural Architecture
+          </span>
+          <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">Main Building Shell &amp; Roof</h1>
+          <p class="text-slate-950/90 text-xs sm:text-sm font-bold">
+            Set your enclosed building footprint, then select the exterior wall cladding and roof system materials.
+          </p>
+        </div>
+        <span class="text-4xl sm:text-5xl">🏛️</span>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-5">
+        <!-- 1. Total Enclosed Building Footprint Stepper/Slider -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-950 border-4 border-b-[6px] border-yellow-400 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-yellow-400">1. Total Enclosed Building Footprint</span>
+              <h2 class="font-display font-bold text-lg sm:text-xl text-white">
+                How large is your main indoor building or pavilion hall?
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepValue('buildingSqFt', -500, 500, 25000)"
+                class="chunky-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-yellow-400 font-mono font-extrabold text-xl cursor-pointer">
+                −
+              </button>
+              <div class="px-4 py-2 rounded-xl bg-orange-500 text-slate-950 border-2 border-slate-950 font-mono font-extrabold text-lg">
+                <span id="s4-bldg-val">4,000</span> sq ft
+              </div>
+              <button type="button" onclick="stepValue('buildingSqFt', 500, 500, 25000)"
+                class="chunky-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-yellow-400 font-mono font-extrabold text-xl cursor-pointer">
+                +
+              </button>
+            </div>
+          </div>
+
+          <input id="slider-buildingSqFt" type="range" min="500" max="25000" step="500" value="4000"
+            oninput="setNumericState('buildingSqFt', parseInt(this.value, 10))" class="w-full" />
+        </div>
+
+        <!-- 2. Exterior Wall & Cladding Material (4 Cards) -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-yellow-400">
+            2. Exterior Wall &amp; Cladding Material (Multiplies <span id="s4-wall-mult" class="font-mono">4,000</span> sq ft)
+          </span>
+          <div id="s4-wall-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- 3. Roof System Material (4 Cards) -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-orange-400">
+            3. Roof System Material (Multiplies <span id="s4-roof-mult" class="font-mono">4,000</span> sq ft)
+          </span>
+          <div id="s4-roof-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" onclick="goStep(3)"
+            class="chunky-btn px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-white font-display font-bold text-base sm:text-lg cursor-pointer">
+            ⬅ Back: Landscaping
+          </button>
+          <button type="button" onclick="goStep(5)"
+            class="chunky-btn px-8 py-4 rounded-2xl bg-orange-500 hover:bg-orange-400 border-4 border-b-[6px] border-yellow-400 text-slate-950 font-display font-bold text-lg sm:text-xl cursor-pointer">
+            Next: Interior Flooring, Walls &amp; HVAC (Step 05) ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         STEP 05 — INTERIOR FLOORING, WALLS & HVAC
+    ================================================================== -->
+    <section id="step-5" class="hidden step-panel rounded-3xl overflow-hidden border-4 border-yellow-400 bg-[#0F172A] shadow-2xl">
+      <div class="bg-orange-500 text-slate-950 px-5 py-4 border-b-4 border-slate-950 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-slate-950 text-yellow-400 text-xs font-black uppercase tracking-wider">
+            Step 05 of 09 • Indoor Finishes &amp; Climate
+          </span>
+          <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">Interior Flooring, Walls &amp; HVAC</h1>
+          <p class="text-slate-950/90 text-xs sm:text-sm font-bold">
+            Outfit the inside of your <span id="s5-bldg-headline" class="font-mono underline">4,000 sq ft</span> building with custom floors, interior wall finishes, and heating/cooling.
+          </p>
+        </div>
+        <span class="text-4xl sm:text-5xl">❄️</span>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-5">
+        <!-- 1. Interior Flooring Material (4 Cards) -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-yellow-400">
+            1. Interior Flooring Material (Multiplies <span id="s5-floor-mult" class="font-mono">4,000</span> sq ft)
+          </span>
+          <div id="s5-floor-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- 2. Interior Wall Finish (3 Cards) -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-orange-400">
+            2. Interior Wall Finish (Multiplies <span id="s5-iwall-mult" class="font-mono">4,000</span> sq ft)
+          </span>
+          <div id="s5-iwall-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- 3. Climate Control / HVAC System (3 Cards) -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-yellow-400">
+            3. Climate Control &amp; HVAC System (Multiplies <span id="s5-hvac-mult" class="font-mono">4,000</span> sq ft)
+          </span>
+          <div id="s5-hvac-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" onclick="goStep(4)"
+            class="chunky-btn px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-white font-display font-bold text-base sm:text-lg cursor-pointer">
+            ⬅ Back: Shell &amp; Roof
+          </button>
+          <button type="button" onclick="goStep(6)"
+            class="chunky-btn px-8 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-4 border-b-[6px] border-orange-600 text-slate-950 font-display font-bold text-lg sm:text-xl cursor-pointer">
+            Next: Restrooms &amp; Plumbing (Step 06) ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         STEP 06 — RESTROOMS & PLUMBING
+    ================================================================== -->
+    <section id="step-6" class="hidden step-panel rounded-3xl overflow-hidden border-4 border-orange-500 bg-[#0F172A] shadow-2xl">
+      <div class="bg-yellow-400 text-slate-950 px-5 py-4 border-b-4 border-slate-950 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-slate-950 text-yellow-400 text-xs font-black uppercase tracking-wider">
+            Step 06 of 09 • Water &amp; Sanitary Systems
+          </span>
+          <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">Restrooms &amp; Plumbing</h1>
+          <p class="text-slate-950/90 text-xs sm:text-sm font-bold">
+            Pick your restroom facility package and toggle mix-and-match water fountains, kitchen hookups, or aquatic features.
+          </p>
+        </div>
+        <span class="text-4xl sm:text-5xl">🚰</span>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-5">
+        <!-- 1. Restroom Facility Package (4 Cards) -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-yellow-400">
+            1. Restroom Facility Package (Pick 1)
+          </span>
+          <div id="s6-restroom-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- 2. Mix-and-Match Water & Plumbing Add-Ons -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-orange-400">
+            2. Mix-and-Match Water &amp; Plumbing Add-Ons (Click Any to Toggle On/Off)
+          </span>
+          <div id="s6-plumbing-addons" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" onclick="goStep(5)"
+            class="chunky-btn px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-white font-display font-bold text-base sm:text-lg cursor-pointer">
+            ⬅ Back: Interior &amp; HVAC
+          </button>
+          <button type="button" onclick="goStep(7)"
+            class="chunky-btn px-8 py-4 rounded-2xl bg-orange-500 hover:bg-orange-400 border-4 border-b-[6px] border-yellow-400 text-slate-950 font-display font-bold text-lg sm:text-xl cursor-pointer">
+            Next: Electrical, Lighting &amp; Tech (Step 07) ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         STEP 07 — ELECTRICAL, LIGHTING & TECH
+    ================================================================== -->
+    <section id="step-7" class="hidden step-panel rounded-3xl overflow-hidden border-4 border-yellow-400 bg-[#0F172A] shadow-2xl">
+      <div class="bg-orange-500 text-slate-950 px-5 py-4 border-b-4 border-slate-950 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-slate-950 text-yellow-400 text-xs font-black uppercase tracking-wider">
+            Step 07 of 09 • Power Grid &amp; Smart Systems
+          </span>
+          <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">Electrical, Lighting &amp; Tech</h1>
+          <p class="text-slate-950/90 text-xs sm:text-sm font-bold">
+            Select your main electrical service, exterior lighting style, and smart technology upgrades.
+          </p>
+        </div>
+        <span class="text-4xl sm:text-5xl">⚡</span>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-5">
+        <!-- 1. Main Power Grid Service (3 Cards) -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-yellow-400">
+            1. Main Power Grid Service (Pick 1)
+          </span>
+          <div id="s7-grid-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- 2. Exterior Lighting Style (4 Cards) -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-orange-400">
+            2. Exterior Lighting Style (Pick 1)
+          </span>
+          <div id="s7-lighting-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- 3. Mix-and-Match Smart Tech Add-Ons (3 Toggle Cards) -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-wider text-yellow-400">
+            3. Mix-and-Match Smart Tech Add-Ons (Click Any to Toggle On/Off)
+          </span>
+          <div id="s7-tech-addons" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" onclick="goStep(6)"
+            class="chunky-btn px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-white font-display font-bold text-base sm:text-lg cursor-pointer">
+            ⬅ Back: Restrooms &amp; Plumbing
+          </button>
+          <button type="button" onclick="goStep(8)"
+            class="chunky-btn px-8 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-4 border-b-[6px] border-orange-600 text-slate-950 font-display font-bold text-lg sm:text-xl cursor-pointer">
+            Next: Outdoor Site Furniture &amp; Play (Step 08) ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         STEP 08 — OUTDOOR SITE FURNITURE & PLAY
+    ================================================================== -->
+    <section id="step-8" class="hidden step-panel rounded-3xl overflow-hidden border-4 border-orange-500 bg-[#0F172A] shadow-2xl">
+      <div class="bg-yellow-400 text-slate-950 px-5 py-4 border-b-4 border-slate-950 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-slate-950 text-yellow-400 text-xs font-black uppercase tracking-wider">
+            Step 08 of 09 • Guest Comfort &amp; Signage
+          </span>
+          <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">Outdoor Site Furniture &amp; Play</h1>
+          <p class="text-slate-950/90 text-xs sm:text-sm font-bold">
+            Use the + / − steppers to outfit your site with tables, benches, recycling stations, bike racks, kiosks, and an entrance archway.
+          </p>
+        </div>
+        <span class="text-4xl sm:text-5xl">🪑</span>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-5">
+        <div id="s8-gear-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" onclick="goStep(7)"
+            class="chunky-btn px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-white font-display font-bold text-base sm:text-lg cursor-pointer">
+            ⬅ Back: Electrical &amp; Tech
+          </button>
+          <button type="button" onclick="goStep(9)"
+            class="chunky-btn px-8 py-4 rounded-2xl bg-orange-500 hover:bg-orange-400 border-4 border-b-[6px] border-yellow-400 text-slate-950 font-display font-bold text-lg sm:text-xl cursor-pointer">
+            Next: Build Consultant &amp; Final Cost Sheet (Step 09) ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         STEP 09 — BUILD CONSULTANT ("FOREMAN MAYA") & FINAL COST SHEET
+    ================================================================== -->
+    <section id="step-9" class="hidden step-panel rounded-3xl overflow-hidden border-4 border-yellow-400 bg-[#0F172A] shadow-2xl">
+      <div class="bg-orange-500 text-slate-950 px-5 py-4 border-b-4 border-slate-950 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-slate-950 text-yellow-400 text-xs font-black uppercase tracking-wider">
+            Step 09 of 09 • Custom Parts &amp; Deliverables
+          </span>
+          <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">Build Consultant &amp; Final Cost Sheet</h1>
+          <p class="text-slate-950/90 text-xs sm:text-sm font-bold">
+            Ask Foreman Maya to break down your custom attractions into buyable parts, review your full grouped cost sheet, and export!
+          </p>
+        </div>
+        <span class="text-4xl sm:text-5xl">📋</span>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-6">
+
+        <!-- TOP SECTION: ASK FOREMAN MAYA — CUSTOM IDEA-TO-PARTS BREAKDOWN -->
+        <div class="p-5 rounded-3xl bg-slate-950 border-4 border-orange-500 space-y-4 shadow-xl">
+          <div class="flex items-start gap-3.5">
+            <div class="w-14 h-14 rounded-2xl bg-yellow-400 border-4 border-orange-500 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 64 64" class="w-11 h-11" aria-hidden="true">
+                <path d="M14 27 C14 14, 50 14, 50 27 Z" fill="#F97316" stroke="#090D16" stroke-width="3.5" />
+                <rect x="9" y="25" width="46" height="6" rx="3" fill="#FACC15" stroke="#090D16" stroke-width="3" />
+                <circle cx="32" cy="41" r="14" fill="#FDE68A" stroke="#090D16" stroke-width="3.5" />
+                <circle cx="27" cy="39" r="2.2" fill="#090D16" />
+                <circle cx="37" cy="39" r="2.2" fill="#090D16" />
+                <path d="M27 45 Q32 50 37 45" fill="none" stroke="#090D16" stroke-width="2.8" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-display font-bold text-xl text-yellow-400">
+                  Ask Foreman Maya — Custom Idea-to-Parts Breakdown
+                </span>
+                <span class="px-2.5 py-0.5 rounded-md bg-orange-500/20 border border-orange-400 text-orange-300 text-[11px] font-extrabold">
+                  Offline 2026 Parts Estimator
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                Type any custom attraction or feature (e.g., <strong class="text-yellow-400">"2,500 sq ft indoor neon skate rink with a snack bar and DJ booth"</strong>). Foreman Maya will break it down into buyable contractor parts!
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick-Fill Starter Chips -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-black uppercase tracking-wider text-slate-400">
+              Quick-Fill Starter Ideas (Click to test):
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="useConsultantChip('2,500 sq ft indoor neon skate rink with a snack bar and DJ booth')"
+                class="chunky-btn px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border-2 border-yellow-400 text-yellow-300 text-xs font-bold cursor-pointer text-left">
+                🛼 2,500 sq ft indoor neon skate rink with snack bar &amp; DJ booth
+              </button>
+              <button type="button" onclick="useConsultantChip('Outdoor amphitheater stage with 300 bleachers and concert lights')"
+                class="chunky-btn px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border-2 border-orange-500 text-orange-300 text-xs font-bold cursor-pointer text-left">
+                🎤 Outdoor amphitheater stage with 300 bleachers &amp; concert lights
+              </button>
+              <button type="button" onclick="useConsultantChip('3,000 sq ft VR gaming arcade with taco cafe')"
+                class="chunky-btn px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border-2 border-yellow-400 text-yellow-300 text-xs font-bold cursor-pointer text-left">
+                🕹️ 3,000 sq ft VR gaming arcade with taco cafe
+              </button>
+              <button type="button" onclick="useConsultantChip('Zip line tower, climbing wall, and botanical greenhouse')"
+                class="chunky-btn px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border-2 border-orange-500 text-orange-300 text-xs font-bold cursor-pointer text-left">
+                🧗 Zip line tower, climbing wall &amp; botanical greenhouse
+              </button>
+            </div>
+          </div>
+
+          <!-- Text Input + Break Down Button -->
+          <div class="flex flex-col md:flex-row gap-3">
+            <input id="inp-consultant-prompt" type="text" maxlength="200" autocomplete="off"
+              placeholder="Describe your custom attraction, building, or ride..."
+              onkeydown="if(event.key==='Enter'){ runConsultantEstimator(); }"
+              class="flex-1 px-4 py-3.5 rounded-2xl bg-slate-900 text-white border-4 border-yellow-400 focus:border-orange-500 font-bold text-sm sm:text-base placeholder:text-slate-500 outline-none" />
+            <button type="button" onclick="runConsultantEstimator()"
+              class="chunky-btn px-6 py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-4 border-b-[6px] border-orange-600 text-slate-950 font-display font-bold text-base sm:text-lg shrink-0 cursor-pointer">
+              🔍 Break Into Buyable Parts
+            </button>
+          </div>
+
+          <!-- Generated Parts Preview Card -->
+          <div id="consultant-preview-box" class="hidden p-4 sm:p-5 rounded-2xl bg-slate-900 border-4 border-yellow-400 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b-2 border-slate-800 pb-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-md bg-orange-500 text-slate-950 font-black text-xs uppercase">
+                  Foreman Maya's Itemized Breakdown
+                </span>
+                <h3 id="consultant-preview-title" class="font-display font-bold text-xl text-white mt-1">
+                  Custom Feature Package
+                </h3>
+                <p id="consultant-preview-note" class="text-xs font-semibold text-slate-400 mt-0.5"></p>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] font-black uppercase text-slate-400">Hard Parts Subtotal</div>
+                <div id="consultant-preview-subtotal" class="font-mono font-extrabold text-2xl text-yellow-400">$0</div>
+              </div>
+            </div>
+
+            <div id="consultant-preview-list" class="space-y-2"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-slate-800">
+              <span class="text-xs font-bold text-slate-400">
+                20% City Permits &amp; Engineering is automatically added to your Grand Total below.
+              </span>
+              <button type="button" onclick="addAllConsultantParts()"
+                class="chunky-btn px-6 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-400 border-4 border-b-[6px] border-yellow-400 text-slate-950 font-display font-bold text-base cursor-pointer">
+                + Add All Parts to My Cost Sheet
+              </button>
+            </div>
+          </div>
+
+          <!-- Added Custom Consultant Items List -->
+          <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-slate-800 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-display font-bold text-base text-white">
+                📦 Added Custom Consultant Parts (<span id="s9-custom-count" class="font-mono text-yellow-400">0</span>)
+              </span>
+              <span class="font-mono font-extrabold text-xs px-3 py-1 rounded-lg bg-slate-950 border border-orange-500 text-yellow-400">
+                Custom Parts Subtotal: <span id="s9-custom-subtotal">$0</span>
+              </span>
+            </div>
+            <div id="s9-added-custom-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- MIDDLE SECTION: COMPLETE GROUPED ITEMIZED COST SHEET -->
+        <div class="rounded-3xl bg-slate-950 border-4 border-slate-800 overflow-hidden shadow-xl">
+          <div class="px-5 py-4 bg-slate-900 border-b-2 border-orange-500 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-bold text-xl sm:text-2xl text-white" id="s9-sheet-title">
+                Complete Itemized Cost Sheet — Merrimack Community Adventure Plaza
+              </h2>
+              <p class="text-xs font-bold text-orange-300" id="s9-sheet-subtitle">
+                Every material, fixture, and custom consultant part from Steps 01–09 grouped by trade
+              </p>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-yellow-400 text-slate-950 font-mono font-extrabold text-base">
+              Grand Total: <span id="s9-sheet-badge-total">$0</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-yellow-400 text-xs font-black uppercase border-b-2 border-orange-500">
+                  <th class="py-3.5 px-4">Item Description</th>
+                  <th class="py-3.5 px-4">Material / Spec Chosen</th>
+                  <th class="py-3.5 px-4">Quantity</th>
+                  <th class="py-3.5 px-4">Unit Rate</th>
+                  <th class="py-3.5 px-4 text-right">Line Cost</th>
+                  <th class="py-3.5 px-4 text-center">Edit</th>
+                </tr>
+              </thead>
+              <tbody id="s9-cost-tbody" class="divide-y divide-slate-800 text-sm">
+                <!-- Populated dynamically -->
+              </tbody>
+              <tfoot id="s9-cost-tfoot">
+                <!-- Populated dynamically -->
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- BOTTOM EXPORT BAR -->
+        <div class="p-5 rounded-3xl bg-slate-950 border-4 border-yellow-400 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xl">
+          <div class="space-y-1">
+            <span class="px-2.5 py-0.5 rounded-lg bg-orange-500 text-slate-950 font-black text-xs uppercase">
+              Data Sheet 04 Deliverables Ready
+            </span>
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-white">
+              Export Your Cost Sheet for Google Sheets &amp; Slide 04
+            </h3>
+            <p class="text-xs font-semibold text-slate-400">
+              Download both files below: a live-formula spreadsheet (.csv) and a 1600×900 presentation graphic (.png).
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+            <button type="button" onclick="exportCostCSV()"
+              class="chunky-btn px-5 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-4 border-b-[6px] border-orange-600 text-slate-950 font-display font-bold text-base cursor-pointer flex items-center justify-center gap-2">
+              <span>📊</span>
+              <span>Download Google Sheets CSV (.csv)</span>
+            </button>
+
+            <button type="button" onclick="exportSlide04PNG()"
+              class="chunky-btn px-5 py-4 rounded-2xl bg-orange-500 hover:bg-orange-400 border-4 border-b-[6px] border-yellow-400 text-slate-950 font-display font-bold text-base cursor-pointer flex items-center justify-center gap-2">
+              <span>🖼️</span>
+              <span>Export Slide 04 Cost Sheet PNG (1600×900)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Back & Reset Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button type="button" onclick="goStep(8)"
+            class="chunky-btn px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-4 border-b-[6px] border-slate-600 text-white font-display font-bold text-base sm:text-lg cursor-pointer">
+            ⬅ Back: Outdoor Site Gear
+          </button>
+          <button type="button" onclick="resetEstimator()"
+            class="chunky-btn px-6 py-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border-4 border-b-[6px] border-orange-500 text-orange-400 font-display font-bold text-base cursor-pointer">
+            🔄 Start Fresh Estimate
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =================================================================
+       SLIDE 04 PNG PREVIEW MODAL (SHOWS GENERATED 1600x900 PNG)
+  ================================================================== -->
+  <div id="png-preview-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs p-4 flex items-center justify-center">
+    <div class="max-w-5xl w-full rounded-3xl bg-slate-950 border-4 border-yellow-400 overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 bg-orange-500 text-slate-950 border-b-4 border-slate-950 flex items-center justify-between gap-3">
+        <div class="font-display font-bold text-lg sm:text-xl">
+          🖼️ Slide 04 Cost Sheet PNG Downloaded (1600×900)
+        </div>
+        <button type="button" onclick="closePngModal()"
+          class="px-3.5 py-1.5 rounded-xl bg-slate-950 text-yellow-400 font-black text-xs uppercase cursor-pointer">
+          ✕ Close Preview
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="rounded-2xl overflow-hidden border-2 border-slate-700 bg-slate-900">
+          <img id="png-preview-img" alt="Exported Slide 04 Cost Sheet Preview" class="w-full h-auto block" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs font-bold text-slate-300">
+            Your PNG file has been downloaded automatically. Drag it straight onto Slide 04 in Google Slides!
+          </span>
+          <a id="png-redownload-link" download="Slide-04-Cost-Sheet.png" href="#"
+            class="chunky-btn px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 border-2 border-orange-600 text-slate-950 font-display font-bold text-sm">
+            ⬇ Download PNG Again
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden High-DPI 1600x900 Canvas for Slide 04 PNG Export -->
+  <canvas id="export-canvas" width="1600" height="900" class="hidden"></canvas>
+
+  <!-- =================================================================
+       JAVASCRIPT ENGINE: CATALOGS, COST CALCULATOR, CONSULTANT & EXPORTS
+  ================================================================== -->
+  <script>
+    // -----------------------------------------------------------------
+    // 1. 7TH-GRADE SAFE-FILTER (BLOCKS PROFANITY & OFF-TOPIC CONTENT)
+    // -----------------------------------------------------------------
+    const BLOCKED_WORDS = [
+      'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'damn', 'crap', 'dick', 'cock',
+      'pussy', 'cunt', 'whore', 'slut', 'nigger', 'nigga', 'faggot', 'retard',
+      'porn', 'xxx', 'nude', 'naked', 'sex', 'strip', 'stripclub', 'strip club',
+      'weed', 'marijuana', 'cocaine', 'heroin', 'meth', 'drugs', 'vape', 'bong',
+      'beer', 'vodka', 'whiskey', 'tequila', 'alcohol', 'drunk', 'casino', 'gamble',
+      'gun', 'rifle', 'pistol', 'shoot', 'shooting', 'kill', 'murder', 'bomb', 'terrorist',
+      'suicide', 'blood', 'gore', 'nazi', 'hitler', 'kkk'
+    ];
+
+    function containsBlockedContent(text) {
+      if (!text) return false;
+      const normalized = text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+      const tokens = normalized.split(/\s+/);
+      for (const bad of BLOCKED_WORDS) {
+        if (bad.includes(' ')) {
+          if (normalized.includes(bad)) return true;
+        } else if (tokens.includes(bad)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatCurrency(num) {
+      return '$' + Math.round(num).toLocaleString('en-US');
+    }
+
+    // -----------------------------------------------------------------
+    // 2. GRANULAR MATERIAL & SYSTEM CATALOGS (STEPS 01–08)
+    // -----------------------------------------------------------------
+    const STEPS_META = [
+      { num: 1, short: '01 Lot & Fence' },
+      { num: 2, short: '02 Paving' },
+      { num: 3, short: '03 Landscape' },
+      { num: 4, short: '04 Shell & Roof' },
+      { num: 5, short: '05 Interior & HVAC' },
+      { num: 6, short: '06 Plumbing' },
+      { num: 7, short: '07 Power & Tech' },
+      { num: 8, short: '08 Site Gear' },
+      { num: 9, short: '09 Consultant & Export' }
+    ];
+
+    const CATALOG = {
+      grading: [
+        { id: 'flat', icon: '🌱', name: 'Flat Open Grass', rate: 22000, unit: 'acre', desc: 'Open grassy lot with standard topsoil stripping, laser leveling & soil compaction.' },
+        { id: 'wooded', icon: '🌲', name: 'Wooded Clearing', rate: 38000, unit: 'acre', desc: 'Tree felling, stump grinding, brush mulching, and rough earthwork grading.' },
+        { id: 'rocky', icon: '⛰️', name: 'Rocky / Sloped Terrain', rate: 54000, unit: 'acre', desc: 'Heavy rock excavation, terraced retaining walls, and stormwater drainage culverts.' }
+      ],
+      fence: [
+        { id: 'none', icon: '🚫', name: 'No Perimeter Fence', rate: 0, unit: 'ft', desc: 'Open community park boundary with natural landscape edge.' },
+        { id: 'chainlink', icon: '⛓️', name: 'Galvanized Chain-Link', rate: 24, unit: 'ft', desc: '8-ft commercial galvanized steel mesh security fencing with lockable gates.' },
+        { id: 'steel', icon: '🏛️', name: 'Black Steel Ornamental', rate: 48, unit: 'ft', desc: 'Powder-coated architectural black steel picket fencing with brick piers.' },
+        { id: 'cedar', icon: '🪵', name: 'Acoustic Cedar Privacy Wall', rate: 65, unit: 'ft', desc: 'Sound-absorbing tongue-and-groove western red cedar privacy barrier.' }
+      ],
+      pavingSurface: [
+        { id: 'gravel', icon: '🪨', name: 'Crushed Granite Gravel', rate: 4, unit: 'sq ft', desc: 'Compacted decomposed granite paths with steel landscape edging.' },
+        { id: 'asphalt', icon: '🛣️', name: 'Heavy-Duty Blacktop Asphalt', rate: 8, unit: 'sq ft', desc: '4-inch commercial hot-mix asphalt over crushed aggregate base.' },
+        { id: 'concrete', icon: '⬜', name: 'Brushed Sidewalk Concrete', rate: 12, unit: 'sq ft', desc: 'Steel-reinforced 5-inch slip-resistant poured concrete plazas & walks.' },
+        { id: 'pavers', icon: '🧱', name: 'Stamped Architectural Brick Pavers', rate: 18, unit: 'sq ft', desc: 'Interlocking clay brick & colored stamped plaza pavers.' }
+      ],
+      curbs: [
+        { id: 'lines', icon: '🖌️', name: 'Standard Painted Lines', rate: 3500, desc: 'Reflective yellow & white thermoplastic parking stalls and path lines.' },
+        { id: 'raised', icon: '🚧', name: 'Raised Concrete Curbs + Crosswalks', rate: 9500, desc: '6-inch poured concrete curbs, ADA tactile ramps & high-visibility crosswalks.' },
+        { id: 'led', icon: '✨', name: 'Illuminated LED Safety Crosswalks', rate: 18000, desc: 'In-pavement solar LED warning studs, concrete curbs & painted lanes.' }
+      ],
+      turf: [
+        { id: 'wildflower', icon: '🌼', name: 'Wildflower & Native Seed Meadow', rate: 2, unit: 'sq ft', desc: 'Low-maintenance pollinator wildflower & native prairie grass seeding.' },
+        { id: 'sod', icon: '🌿', name: 'Rolled Park Sod Lawn', rate: 5, unit: 'sq ft', desc: 'Instant lush Kentucky bluegrass & fescue turfgrass sod over topsoil.' },
+        { id: 'synthetic', icon: '⚽', name: 'Pro All-Weather Synthetic Turf', rate: 11, unit: 'sq ft', desc: 'Cushioned zero-mud artificial sports turf with rapid drainage base.' },
+        { id: 'botanical', icon: '🌺', name: 'Botanical Sculpture Gardens', rate: 15, unit: 'sq ft', desc: 'Raised stone planters, ornamental perennials, mulch beds & garden art.' }
+      ],
+      exteriorWall: [
+        { id: 'steel', icon: '🏭', name: 'Corrugated Industrial Steel', rate: 95, unit: 'sq ft', desc: 'Structural steel frame with ribbed Galvalume metal wall panels & insulation.' },
+        { id: 'fibercement', icon: '🏡', name: 'Painted Fiber-Cement Siding', rate: 125, unit: 'sq ft', desc: 'Weatherproof architectural fiber-cement lap & board-and-batten siding.' },
+        { id: 'brick', icon: '🧱', name: 'Red Architectural Brick', rate: 160, unit: 'sq ft', desc: 'Classic structural masonry clay brick facade with stone sills.' },
+        { id: 'glass', icon: '🪟', name: 'Curtain-Wall Glass & Timber', rate: 205, unit: 'sq ft', desc: 'Floor-to-ceiling insulated storefront glass with exposed glulam wood beams.' }
+      ],
+      roof: [
+        { id: 'membrane', icon: '🏢', name: 'Rolled Membrane Flat Roof', rate: 18, unit: 'sq ft', desc: 'Energy-efficient white TPO reflective flat roof with parapet drains.' },
+        { id: 'shingles', icon: '🏠', name: 'Architectural Asphalt Shingles', rate: 22, unit: 'sq ft', desc: 'Heavyweight dimensional fiberglass-asphalt pitched roof system.' },
+        { id: 'metal', icon: '🔶', name: 'Standing-Seam Orange/Charcoal Metal', rate: 28, unit: 'sq ft', desc: '50-year concealed-fastener standing-seam steel roof in signature colors.' },
+        { id: 'greenroof', icon: '🌱', name: 'Living Green Roof + Skylights', rate: 46, unit: 'sq ft', desc: 'Reinforced waterproof roof deck planted with sedum + daylight skylights.' }
+      ],
+      interiorFloor: [
+        { id: 'concrete', icon: '🪞', name: 'Sealed Polished Concrete', rate: 9, unit: 'sq ft', desc: 'Diamond-ground commercial slab with stain-proof industrial epoxy seal.' },
+        { id: 'lvp', icon: '🪵', name: 'Commercial Luxury Vinyl Plank', rate: 14, unit: 'sq ft', desc: 'Waterproof heavy-traffic wood-look commercial plank flooring.' },
+        { id: 'rubber', icon: '👟', name: 'Cushioned Sport / Rubber Flooring', rate: 19, unit: 'sq ft', desc: 'Shock-absorbing recycled vulcanized rubber tiles for active zones.' },
+        { id: 'maple', icon: '🏀', name: 'Hard Maple Wood Plank', rate: 26, unit: 'sq ft', desc: 'Sprung kiln-dried northern hard maple gym & pavilion floor.' }
+      ],
+      interiorWall: [
+        { id: 'drywall', icon: '🎨', name: 'Painted Drywall', rate: 12, unit: 'sq ft', desc: 'Level-4 commercial gypsum drywall with washable eggshell paint.' },
+        { id: 'acoustic', icon: '🎶', name: 'Acoustic Wood Slat Panels', rate: 22, unit: 'sq ft', desc: 'Sound-absorbing oak slat wall panels over acoustic felt backing.' },
+        { id: 'tile', icon: '🖼️', name: 'Glazed Tile & Mural Walls', rate: 30, unit: 'sq ft', desc: 'Floor-to-ceiling glazed ceramic wall tile & custom protective mural finish.' }
+      ],
+      hvac: [
+        { id: 'fans', icon: '🌀', name: 'High-Volume Ceiling Fans & Louvers', rate: 10, unit: 'sq ft', desc: 'Giant 16-ft HVLS circulation fans, motorized louvers & radiant heaters.' },
+        { id: 'standard', icon: '❄️', name: 'Standard Commercial Heat & AC', rate: 24, unit: 'sq ft', desc: 'High-efficiency rooftop packaged heating, air conditioning & fresh-air ductwork.' },
+        { id: 'geothermal', icon: '🌍', name: 'High-Efficiency Geothermal HVAC', rate: 38, unit: 'sq ft', desc: 'Underground closed-loop heat pump system for ultra-low energy bills.' }
+      ],
+      restrooms: [
+        { id: 'none', icon: '🚫', name: 'None / Off-Site', rate: 0, desc: 'No on-site restroom building included in this construction package.' },
+        { id: 'pod2', icon: '🚻', name: '2-Stall Single-User Restroom Pod', rate: 68000, desc: 'Prefabricated all-season 2-stall ADA restroom building with water/sewer tie-in.' },
+        { id: 'block6', icon: '🏢', name: '6-Stall Multi-User Restroom Block', rate: 145000, desc: 'Masonry 6-stall restroom facility with touchless sinks, hand dryers & utility room.' },
+        { id: 'pavilion12', icon: '🏛️', name: '12-Stall Family & ADA Restroom Pavilion', rate: 260000, desc: 'High-capacity 12-stall restroom complex with family rooms & baby changing stations.' }
+      ],
+      plumbingAddons: [
+        { id: 'fountains', icon: '🚰', name: 'Chilled Bottle-Filling Water Stations (4 units)', rate: 14000, desc: '4 outdoor freeze-resistant stainless hydration & bottle-filler stations.' },
+        { id: 'grease', icon: '🍳', name: 'Commercial Kitchen Grease Trap & Gas Hookups', rate: 34000, desc: '1,500-gallon underground grease interceptor, commercial gas line & floor drains.' },
+        { id: 'splashpad', icon: '💦', name: 'Interactive Zero-Depth Splash Pad', rate: 85000, desc: 'Recirculating filtration vault, non-slip pad & 14 programmable water jets.' },
+        { id: 'waterfall', icon: '🌊', name: 'Recirculating Stone Waterfall & Koi Pond', rate: 42000, desc: 'Natural boulder cascade, EPDM pond liner, bio-filter & submersible pumps.' }
+      ],
+      powerGrid: [
+        { id: 'amp400', icon: '🔌', name: 'Standard 400-Amp Park Service', rate: 18000, desc: 'Underground utility transformer, 400A main breaker panel & GFCI outlets.' },
+        { id: 'amp800', icon: '🚚', name: 'Heavy 800-Amp Event & Food-Truck Service', rate: 36000, desc: '800A commercial distribution + 6 outdoor 50-amp food-truck power pedestals.' },
+        { id: 'amp1600', icon: '⚡', name: 'High-Capacity 1600-Amp Arena Power', rate: 62000, desc: 'Industrial 1600A switchgear built for large attractions, stages & full AC.' }
+      ],
+      lighting: [
+        { id: 'flood', icon: '🔦', name: 'Basic Utility Floodlights', rate: 12000, desc: 'Building-mounted dusk-to-dawn LED security & parking floodlights.' },
+        { id: 'bollard', icon: '🏮', name: 'Warm Architectural Bollard Path Lights', rate: 24000, desc: '28 cast-aluminum 3000K warm LED pathway bollards along walkways.' },
+        { id: 'poles', icon: '🏟️', name: 'Tall Sports / Plaza LED Poles', rate: 38000, desc: '8 dark-sky compliant 25-ft galvanized steel LED plaza & court light poles.' },
+        { id: 'rgb', icon: '🌈', name: 'Programmable RGB Neon & Canopy Strip Lighting', rate: 52000, desc: 'Color-changing DMX architectural LED strips, uplights & neon accents.' }
+      ],
+      techAddons: [
+        { id: 'wifi', icon: '📡', name: 'Site-Wide Outdoor Wi-Fi + PA Sound System', rate: 19500, desc: 'Weatherproof mesh Wi-Fi 6 access points + all-weather zone speakers.' },
+        { id: 'solar', icon: '☀️', name: '40 kW Rooftop Solar Array', rate: 58000, desc: '96 high-efficiency solar panels, grid-tie inverters & live energy kiosk.' },
+        { id: 'security', icon: '📹', name: 'Security Camera Network & Emergency Call Boxes', rate: 22000, desc: '16 PoE 4K night-vision cameras + 3 blue-light emergency call towers.' }
+      ],
+      siteGearSteppers: [
+        { key: 'picnicTables', icon: '🧺', name: 'Heavy-Duty Picnic Tables', rate: 1400, min: 0, max: 30, desc: '8-ft ADA accessible steel-frame & recycled-plank picnic tables.' },
+        { key: 'benches', icon: '🪑', name: 'Steel & Cedar Park Benches', rate: 950, min: 0, max: 30, desc: '6-ft contoured cedar slat benches with powder-coated armrests.' },
+        { key: 'recycling', icon: '♻️', name: 'Triple-Stream Trash & Recycling Stations', rate: 1200, min: 0, max: 20, desc: 'Covered landfill, cans/bottles & compost sorting receptacles.' },
+        { key: 'bikeRacks', icon: '🚲', name: 'Covered Bike Rack Loops', rate: 1800, min: 0, max: 15, desc: '6-bike galvanized steel wave rack under a polycarbonate rain shelter.' },
+        { key: 'kiosks', icon: '🗺️', name: 'Illuminated Wayfinding Map Kiosks', rate: 4200, min: 0, max: 8, desc: 'Double-sided LED-lit weatherproof campus directory & map signs.' }
+      ]
+    };
+
+    // -----------------------------------------------------------------
+    // 3. APPLICATION STATE (COST ONLY — ZERO BUDGETS OR TIMERS)
+    // -----------------------------------------------------------------
+    const state = {
+      currentStep: 1,
+      visitedSteps: new Set([1]),
+      projectName: 'Merrimack Community Adventure Plaza',
+
+      // Step 01
+      acreage: 2.0,
+      grading: 'flat',
+      fence: 'steel',
+
+      // Step 02
+      pavedSqFt: 15000,
+      pavingSurface: 'concrete',
+      curbs: 'raised',
+
+      // Step 03
+      greenSqFt: 25000,
+      turf: 'sod',
+      shadeTrees: 10,
+      pergolas: 2,
+      irrigation: true,
+
+      // Step 04
+      buildingSqFt: 4000,
+      exteriorWall: 'fibercement',
+      roof: 'metal',
+
+      // Step 05
+      interiorFloor: 'lvp',
+      interiorWall: 'drywall',
+      hvac: 'standard',
+
+      // Step 06
+      restrooms: 'block6',
+      plumbingAddons: {
+        fountains: true,
+        grease: false,
+        splashpad: false,
+        waterfall: false
+      },
+
+      // Step 07
+      powerGrid: 'amp800',
+      lighting: 'bollard',
+      techAddons: {
+        wifi: true,
+        solar: false,
+        security: true
+      },
+
+      // Step 08
+      picnicTables: 8,
+      benches: 10,
+      recycling: 6,
+      bikeRacks: 3,
+      kiosks: 2,
+      entranceArchway: true,
+
+      // Step 09 (Consultant)
+      lastConsultantPreview: null,
+      addedConsultantParts: []
+    };
+
+    // -----------------------------------------------------------------
+    // 4. TOAST NOTIFICATION BANNER (NO ALERT / CONFIRM)
+    // -----------------------------------------------------------------
+    let toastTimer = null;
+    function showToast(msg, type = 'warning') {
+      const banner = document.getElementById('toast-banner');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-message');
+
+      banner.className = 'mb-4 p-3.5 rounded-2xl border-4 font-bold text-sm flex items-center justify-between gap-3 shadow-xl';
+      if (type === 'error') {
+        banner.classList.add('bg-rose-950', 'border-rose-500', 'text-rose-100');
+        icon.textContent = '🛑';
+      } else if (type === 'success') {
+        banner.classList.add('bg-slate-950', 'border-yellow-400', 'text-yellow-300');
+        icon.textContent = '✅';
+      } else {
+        banner.classList.add('bg-slate-950', 'border-orange-500', 'text-orange-200');
+        icon.textContent = '⚠️';
+      }
+
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 6000);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner').classList.add('hidden');
+    }
+
+    // -----------------------------------------------------------------
+    // 5. GEOMETRY & FULL COST CALCULATION ENGINE
+    // -----------------------------------------------------------------
+    function getLotGeometry() {
+      const lotSqFt = Math.round(state.acreage * 43560);
+      const perimeterFt = Math.round(4 * Math.sqrt(lotSqFt));
+      return { lotSqFt, perimeterFt };
+    }
+
+    function calculateCostBreakdown() {
+      const { lotSqFt, perimeterFt } = getLotGeometry();
+      const items = [];
+
+      const findOpt = (arr, id) => arr.find(x => x.id === id) || arr[0];
+
+      // --- STEP 01: SITE PREP & FENCING ---
+      const gradeOpt = findOpt(CATALOG.grading, state.grading);
+      items.push({
+        trade: '01 • Site Prep & Fencing',
+        desc: 'Land Clearing & Grading',
+        spec: gradeOpt.name,
+        qtyNum: state.acreage,
+        qtyText: `${state.acreage.toFixed(1)} acres`,
+        rateNum: gradeOpt.rate,
+        rateText: `${formatCurrency(gradeOpt.rate)}/acre`,
+        total: Math.round(state.acreage * gradeOpt.rate),
+        step: 1
+      });
+
+      const fenceOpt = findOpt(CATALOG.fence, state.fence);
+      items.push({
+        trade: '01 • Site Prep & Fencing',
+        desc: 'Perimeter Security Fencing',
+        spec: fenceOpt.name,
+        qtyNum: perimeterFt,
+        qtyText: `${perimeterFt.toLocaleString()} linear ft`,
+        rateNum: fenceOpt.rate,
+        rateText: `${formatCurrency(fenceOpt.rate)}/ft`,
+        total: Math.round(perimeterFt * fenceOpt.rate),
+        step: 1
+      });
+
+      // --- STEP 02: PAVING & WALKWAYS ---
+      const surfOpt = findOpt(CATALOG.pavingSurface, state.pavingSurface);
+      items.push({
+        trade: '02 • Ground Surfaces & Paving',
+        desc: 'Paved Plazas, Parking & Walkways',
+        spec: surfOpt.name,
+        qtyNum: state.pavedSqFt,
+        qtyText: `${state.pavedSqFt.toLocaleString()} sq ft`,
+        rateNum: surfOpt.rate,
+        rateText: `${formatCurrency(surfOpt.rate)}/sq ft`,
+        total: Math.round(state.pavedSqFt * surfOpt.rate),
+        step: 2
+      });
+
+      const curbOpt = findOpt(CATALOG.curbs, state.curbs);
+      items.push({
+        trade: '02 • Ground Surfaces & Paving',
+        desc: 'Curbs & Crosswalk Striping',
+        spec: curbOpt.name,
+        qtyNum: 1,
+        qtyText: '1 site package',
+        rateNum: curbOpt.rate,
+        rateText: `${formatCurrency(curbOpt.rate)}/pkg`,
+        total: curbOpt.rate,
+        step: 2
+      });
+
+      // --- STEP 03: LANDSCAPING & SHADE ---
+      const turfOpt = findOpt(CATALOG.turf, state.turf);
+      items.push({
+        trade: '03 • Landscaping & Shade',
+        desc: 'Ground Cover & Turf',
+        spec: turfOpt.name,
+        qtyNum: state.greenSqFt,
+        qtyText: `${state.greenSqFt.toLocaleString()} sq ft`,
+        rateNum: turfOpt.rate,
+        rateText: `${formatCurrency(turfOpt.rate)}/sq ft`,
+        total: Math.round(state.greenSqFt * turfOpt.rate),
+        step: 3
+      });
+
+      if (state.shadeTrees > 0) {
+        items.push({
+          trade: '03 • Landscaping & Shade',
+          desc: 'Mature Shade Trees',
+          spec: '14-Ft Oak & Maple Trees',
+          qtyNum: state.shadeTrees,
+          qtyText: `${state.shadeTrees} trees`,
+          rateNum: 850,
+          rateText: '$850/tree',
+          total: state.shadeTrees * 850,
+          step: 3
+        });
+      }
+
+      if (state.pergolas > 0) {
+        items.push({
+          trade: '03 • Landscaping & Shade',
+          desc: 'Timber Shade Pergola Canopies',
+          spec: 'Heavy Cedar Shade Structures',
+          qtyNum: state.pergolas,
+          qtyText: `${state.pergolas} pergolas`,
+          rateNum: 6500,
+          rateText: '$6,500/each',
+          total: state.pergolas * 6500,
+          step: 3
+        });
+      }
+
+      if (state.irrigation) {
+        items.push({
+          trade: '03 • Landscaping & Shade',
+          desc: 'Underground Smart Drip Irrigation',
+          spec: 'Weather-Sensor Sprinkler Grid',
+          qtyNum: state.greenSqFt,
+          qtyText: `${state.greenSqFt.toLocaleString()} sq ft`,
+          rateNum: 1.75,
+          rateText: '$1.75/sq ft',
+          total: Math.round(state.greenSqFt * 1.75),
+          step: 3
+        });
+      }
+
+      // --- STEP 04: BUILDING SHELL & ROOF ---
+      const wallOpt = findOpt(CATALOG.exteriorWall, state.exteriorWall);
+      items.push({
+        trade: '04 • Building Shell & Roof',
+        desc: 'Exterior Wall & Structural Shell',
+        spec: wallOpt.name,
+        qtyNum: state.buildingSqFt,
+        qtyText: `${state.buildingSqFt.toLocaleString()} sq ft`,
+        rateNum: wallOpt.rate,
+        rateText: `${formatCurrency(wallOpt.rate)}/sq ft`,
+        total: Math.round(state.buildingSqFt * wallOpt.rate),
+        step: 4
+      });
+
+      const roofOpt = findOpt(CATALOG.roof, state.roof);
+      items.push({
+        trade: '04 • Building Shell & Roof',
+        desc: 'Roof System',
+        spec: roofOpt.name,
+        qtyNum: state.buildingSqFt,
+        qtyText: `${state.buildingSqFt.toLocaleString()} sq ft`,
+        rateNum: roofOpt.rate,
+        rateText: `${formatCurrency(roofOpt.rate)}/sq ft`,
+        total: Math.round(state.buildingSqFt * roofOpt.rate),
+        step: 4
+      });
+
+      // --- STEP 05: INTERIOR & HVAC ---
+      const floorOpt = findOpt(CATALOG.interiorFloor, state.interiorFloor);
+      items.push({
+        trade: '05 • Interior & HVAC',
+        desc: 'Interior Flooring',
+        spec: floorOpt.name,
+        qtyNum: state.buildingSqFt,
+        qtyText: `${state.buildingSqFt.toLocaleString()} sq ft`,
+        rateNum: floorOpt.rate,
+        rateText: `${formatCurrency(floorOpt.rate)}/sq ft`,
+        total: Math.round(state.buildingSqFt * floorOpt.rate),
+        step: 5
+      });
+
+      const iwallOpt = findOpt(CATALOG.interiorWall, state.interiorWall);
+      items.push({
+        trade: '05 • Interior & HVAC',
+        desc: 'Interior Wall Finish',
+        spec: iwallOpt.name,
+        qtyNum: state.buildingSqFt,
+        qtyText: `${state.buildingSqFt.toLocaleString()} sq ft`,
+        rateNum: iwallOpt.rate,
+        rateText: `${formatCurrency(iwallOpt.rate)}/sq ft`,
+        total: Math.round(state.buildingSqFt * iwallOpt.rate),
+        step: 5
+      });
+
+      const hvacOpt = findOpt(CATALOG.hvac, state.hvac);
+      items.push({
+        trade: '05 • Interior & HVAC',
+        desc: 'Climate Control / HVAC System',
+        spec: hvacOpt.name,
+        qtyNum: state.buildingSqFt,
+        qtyText: `${state.buildingSqFt.toLocaleString()} sq ft`,
+        rateNum: hvacOpt.rate,
+        rateText: `${formatCurrency(hvacOpt.rate)}/sq ft`,
+        total: Math.round(state.buildingSqFt * hvacOpt.rate),
+        step: 5
+      });
+
+      // --- STEP 06: RESTROOMS & PLUMBING ---
+      const restOpt = findOpt(CATALOG.restrooms, state.restrooms);
+      items.push({
+        trade: '06 • Restrooms & Plumbing',
+        desc: 'Restroom Facility Package',
+        spec: restOpt.name,
+        qtyNum: 1,
+        qtyText: restOpt.rate === 0 ? '0 facilities' : '1 facility',
+        rateNum: restOpt.rate,
+        rateText: `${formatCurrency(restOpt.rate)}/pkg`,
+        total: restOpt.rate,
+        step: 6
+      });
+
+      CATALOG.plumbingAddons.forEach(addon => {
+        if (state.plumbingAddons[addon.id]) {
+          items.push({
+            trade: '06 • Restrooms & Plumbing',
+            desc: 'Water & Plumbing Feature',
+            spec: addon.name,
+            qtyNum: 1,
+            qtyText: '1 system',
+            rateNum: addon.rate,
+            rateText: `${formatCurrency(addon.rate)}/unit`,
+            total: addon.rate,
+            step: 6
+          });
+        }
+      });
+
+      // --- STEP 07: ELECTRICAL, LIGHTING & TECH ---
+      const gridOpt = findOpt(CATALOG.powerGrid, state.powerGrid);
+      items.push({
+        trade: '07 • Electrical & Tech',
+        desc: 'Main Power Grid Service',
+        spec: gridOpt.name,
+        qtyNum: 1,
+        qtyText: '1 main service',
+        rateNum: gridOpt.rate,
+        rateText: `${formatCurrency(gridOpt.rate)}/svc`,
+        total: gridOpt.rate,
+        step: 7
+      });
+
+      const lightOpt = findOpt(CATALOG.lighting, state.lighting);
+      items.push({
+        trade: '07 • Electrical & Tech',
+        desc: 'Exterior Lighting System',
+        spec: lightOpt.name,
+        qtyNum: 1,
+        qtyText: '1 lighting pkg',
+        rateNum: lightOpt.rate,
+        rateText: `${formatCurrency(lightOpt.rate)}/pkg`,
+        total: lightOpt.rate,
+        step: 7
+      });
+
+      CATALOG.techAddons.forEach(addon => {
+        if (state.techAddons[addon.id]) {
+          items.push({
+            trade: '07 • Electrical & Tech',
+            desc: 'Smart Infrastructure Upgrade',
+            spec: addon.name,
+            qtyNum: 1,
+            qtyText: '1 system',
+            rateNum: addon.rate,
+            rateText: `${formatCurrency(addon.rate)}/unit`,
+            total: addon.rate,
+            step: 7
+          });
+        }
+      });
+
+      // --- STEP 08: OUTDOOR SITE FURNITURE & PLAY ---
+      CATALOG.siteGearSteppers.forEach(gear => {
+        const qty = state[gear.key] || 0;
+        if (qty > 0) {
+          items.push({
+            trade: '08 • Site Furniture & Gear',
+            desc: gear.name,
+            spec: 'Commercial Park Grade',
+            qtyNum: qty,
+            qtyText: `${qty} units`,
+            rateNum: gear.rate,
+            rateText: `${formatCurrency(gear.rate)}/each`,
+            total: qty * gear.rate,
+            step: 8
+          });
+        }
+      });
+
+      if (state.entranceArchway) {
+        items.push({
+          trade: '08 • Site Furniture & Gear',
+          desc: 'Custom Entrance Archway Sign',
+          spec: 'Steel Truss + Illuminated Sign',
+          qtyNum: 1,
+          qtyText: '1 archway',
+          rateNum: 16500,
+          rateText: '$16,500/unit',
+          total: 16500,
+          step: 8
+        });
+      }
+
+      // --- STEP 09: CUSTOM CONSULTANT PARTS ---
+      state.addedConsultantParts.forEach(part => {
+        items.push({
+          trade: '09 • Custom Consultant Parts',
+          desc: part.name,
+          spec: `${part.category} (${part.sourcePrompt})`,
+          qtyNum: part.qtyNum || 1,
+          qtyText: part.qtyText,
+          rateNum: part.rateNum || part.total,
+          rateText: part.rateText,
+          total: part.total,
+          removable: true,
+          uid: part.uid,
+          step: 9
+        });
+      });
+
+      const hardSubtotal = items.reduce((sum, r) => sum + r.total, 0);
+      const permitCosts = Math.round(hardSubtotal * 0.20);
+      const grandTotal = hardSubtotal + permitCosts;
+
+      return {
+        lotSqFt,
+        perimeterFt,
+        items,
+        hardSubtotal,
+        permitCosts,
+        grandTotal
+      };
+    }
+
+    // -----------------------------------------------------------------
+    // 6. STATE MUTATORS & NAVIGATION
+    // -----------------------------------------------------------------
+    function goStep(stepNum) {
+      state.currentStep = stepNum;
+      state.visitedSteps.add(stepNum);
+      for (let i = 1; i <= 9; i++) {
+        const panel = document.getElementById(`step-${i}`);
+        if (panel) {
+          panel.classList.toggle('hidden', i !== stepNum);
+        }
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setNumericState(key, val) {
+      state[key] = val;
+      renderAll();
+    }
+
+    function stepValue(key, delta, min, max) {
+      const next = Math.min(max, Math.max(min, Number((state[key] + delta).toFixed(2))));
+      state[key] = next;
+      renderAll();
+    }
+
+    function selectOption(key, value) {
+      state[key] = value;
+      renderAll();
+    }
+
+    function toggleBooleanState(key) {
+      state[key] = !state[key];
+      renderAll();
+    }
+
+    function toggleNestedAddon(groupKey, addonId) {
+      state[groupKey][addonId] = !state[groupKey][addonId];
+      renderAll();
+    }
+
+    function handleProjectNameInput(input) {
+      const val = input.value;
+      if (containsBlockedContent(val)) {
+        showToast('7th-Grade Safe-Filter: Please use a school-appropriate public space name.', 'error');
+        input.value = state.projectName;
+        return;
+      }
+      state.projectName = val.trim() || 'Untitled Public Space';
+      syncHUD();
+      if (state.currentStep === 9) renderStep9();
+    }
+
+    // -----------------------------------------------------------------
+    // 7. HUD & 9-STEP ROADMAP RENDERER
+    // -----------------------------------------------------------------
+    function syncHUD() {
+      const cost = calculateCostBreakdown();
+      document.getElementById('hud-project-name').textContent = state.projectName;
+      document.getElementById('hud-hard-cost').textContent = formatCurrency(cost.hardSubtotal);
+      document.getElementById('hud-permit-cost').textContent = formatCurrency(cost.permitCosts);
+      document.getElementById('hud-total-cost').textContent = formatCurrency(cost.grandTotal);
+
+      const strip = document.getElementById('roadmap-strip');
+      strip.innerHTML = STEPS_META.map(s => {
+        const isActive = s.num === state.currentStep;
+        const isCompleted = state.visitedSteps.has(s.num) && !isActive;
+
+        let cls = 'chunky-btn shrink-0 px-2.5 py-2 rounded-xl border-2 border-b-4 text-xs font-extrabold tracking-tight cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ';
+        if (isActive) {
+          cls += 'bg-yellow-400 text-slate-950 border-orange-600 shadow-md';
+        } else if (isCompleted) {
+          cls += 'bg-slate-900 text-yellow-300 border-orange-500/80 hover:bg-slate-800';
+        } else {
+          cls += 'bg-slate-900/70 text-slate-400 border-slate-800 hover:border-slate-600 hover:text-slate-200';
+        }
+
+        const checkPrefix = isCompleted ? '✓ ' : '';
+        return `
+          <button type="button" onclick="goStep(${s.num})" class="${cls}">
+            <span>${checkPrefix}${s.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------
+    // 8. REUSABLE OPTION CARD BUILDER
+    // -----------------------------------------------------------------
+    function buildOptionCardHTML({ opt, isSelected, multiplier = 1, unitLabel = '', onClickAttr }) {
+      const calculatedTotal = Math.round(opt.rate * multiplier);
+      const rateBadge = unitLabel
+        ? `${formatCurrency(opt.rate)} / ${unitLabel}`
+        : formatCurrency(opt.rate);
+
+      return `
+        <button type="button" onclick="${onClickAttr}"
+          class="chunky-btn p-4 rounded-2xl border-4 border-b-[6px] text-left flex flex-col justify-between gap-3 cursor-pointer ${
+            isSelected
+              ? 'border-yellow-400 bg-slate-950 text-white shadow-xl ring-2 ring-orange-500'
+              : 'border-slate-800 bg-slate-950/75 hover:border-slate-600 text-slate-300'
+          }">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-2xl">${opt.icon}</span>
+              <span class="px-2.5 py-0.5 rounded-lg font-mono font-extrabold text-xs ${
+                isSelected ? 'bg-yellow-400 text-slate-950' : 'bg-orange-500/20 border border-orange-500/60 text-orange-300'
+              }">
+                ${rateBadge}
+              </span>
+            </div>
+            <div class="font-display font-bold text-base sm:text-lg text-white leading-snug pt-0.5">
+              ${escapeHTML(opt.name)}
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              ${escapeHTML(opt.desc)}
+            </p>
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-[11px] font-black uppercase tracking-wider ${isSelected ? 'text-orange-400' : 'text-slate-500'}">
+              ${isSelected ? '✓ Selected' : 'Line Cost'}
+            </span>
+            <span class="font-mono font-extrabold text-base ${isSelected ? 'text-yellow-400' : 'text-slate-200'}">
+              ${formatCurrency(calculatedTotal)}
+            </span>
+          </div>
+        </button>
+      `;
+    }
+
+    // -----------------------------------------------------------------
+    // 9. RENDERERS FOR STEPS 01 THROUGH 08
+    // -----------------------------------------------------------------
+    function renderStep1() {
+      const { lotSqFt, perimeterFt } = getLotGeometry();
+      document.getElementById('s1-acreage-val').textContent = state.acreage.toFixed(1);
+      document.getElementById('slider-acreage').value = state.acreage;
+      document.getElementById('s1-lot-sqft').textContent = `${lotSqFt.toLocaleString()} sq ft`;
+      document.getElementById('s1-perimeter-ft').textContent = `${perimeterFt.toLocaleString()} linear ft`;
+      document.getElementById('s1-grade-mult').textContent = state.acreage.toFixed(1);
+      document.getElementById('s1-fence-mult').textContent = perimeterFt.toLocaleString();
+
+      document.getElementById('s1-grading-cards').innerHTML = CATALOG.grading.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.grading === opt.id,
+          multiplier: state.acreage,
+          unitLabel: 'acre',
+          onClickAttr: `selectOption('grading', '${opt.id}')`
+        })
+      ).join('');
+
+      document.getElementById('s1-fence-cards').innerHTML = CATALOG.fence.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.fence === opt.id,
+          multiplier: perimeterFt,
+          unitLabel: 'ft',
+          onClickAttr: `selectOption('fence', '${opt.id}')`
+        })
+      ).join('');
+    }
+
+    function renderStep2() {
+      document.getElementById('s2-paved-val').textContent = state.pavedSqFt.toLocaleString();
+      document.getElementById('slider-pavedSqFt').value = state.pavedSqFt;
+      document.getElementById('s2-surf-mult').textContent = state.pavedSqFt.toLocaleString();
+
+      document.getElementById('s2-surface-cards').innerHTML = CATALOG.pavingSurface.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.pavingSurface === opt.id,
+          multiplier: state.pavedSqFt,
+          unitLabel: 'sq ft',
+          onClickAttr: `selectOption('pavingSurface', '${opt.id}')`
+        })
+      ).join('');
+
+      document.getElementById('s2-curb-cards').innerHTML = CATALOG.curbs.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.curbs === opt.id,
+          multiplier: 1,
+          unitLabel: '',
+          onClickAttr: `selectOption('curbs', '${opt.id}')`
+        })
+      ).join('');
+    }
+
+    function renderStep3() {
+      document.getElementById('s3-green-val').textContent = state.greenSqFt.toLocaleString();
+      document.getElementById('slider-greenSqFt').value = state.greenSqFt;
+      document.getElementById('s3-turf-mult').textContent = state.greenSqFt.toLocaleString();
+
+      document.getElementById('s3-turf-cards').innerHTML = CATALOG.turf.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.turf === opt.id,
+          multiplier: state.greenSqFt,
+          unitLabel: 'sq ft',
+          onClickAttr: `selectOption('turf', '${opt.id}')`
+        })
+      ).join('');
+
+      document.getElementById('s3-trees-qty').textContent = state.shadeTrees;
+      document.getElementById('s3-trees-total').textContent = formatCurrency(state.shadeTrees * 850);
+
+      document.getElementById('s3-pergolas-qty').textContent = state.pergolas;
+      document.getElementById('s3-pergolas-total').textContent = formatCurrency(state.pergolas * 6500);
+
+      const irrigBtn = document.getElementById('btn-irrigation-toggle');
+      const irrigBadge = document.getElementById('s3-irrig-badge');
+      document.getElementById('s3-irrig-sqft').textContent = state.greenSqFt.toLocaleString();
+      document.getElementById('s3-irrig-total').textContent = formatCurrency(Math.round(state.greenSqFt * 1.75));
+
+      if (state.irrigation) {
+        irrigBtn.className = 'chunky-btn p-4 rounded-2xl border-4 border-b-[6px] border-yellow-400 bg-slate-950 text-left flex flex-col justify-between gap-3 cursor-pointer ring-2 ring-orange-500';
+        irrigBadge.className = 'px-2.5 py-0.5 rounded-lg bg-yellow-400 text-slate-950 font-black text-[11px] uppercase';
+        irrigBadge.textContent = '✓ INCLUDED';
+      } else {
+        irrigBtn.className = 'chunky-btn p-4 rounded-2xl border-4 border-b-[6px] border-slate-800 bg-slate-950/70 hover:border-slate-600 text-left flex flex-col justify-between gap-3 cursor-pointer';
+        irrigBadge.className = 'px-2.5 py-0.5 rounded-lg bg-slate-800 text-slate-400 font-black text-[11px] uppercase';
+        irrigBadge.textContent = 'OFF — CLICK TO ADD';
+      }
+    }
+
+    function renderStep4() {
+      document.getElementById('s4-bldg-val').textContent = state.buildingSqFt.toLocaleString();
+      document.getElementById('slider-buildingSqFt').value = state.buildingSqFt;
+      document.getElementById('s4-wall-mult').textContent = state.buildingSqFt.toLocaleString();
+      document.getElementById('s4-roof-mult').textContent = state.buildingSqFt.toLocaleString();
+
+      document.getElementById('s4-wall-cards').innerHTML = CATALOG.exteriorWall.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.exteriorWall === opt.id,
+          multiplier: state.buildingSqFt,
+          unitLabel: 'sq ft',
+          onClickAttr: `selectOption('exteriorWall', '${opt.id}')`
+        })
+      ).join('');
+
+      document.getElementById('s4-roof-cards').innerHTML = CATALOG.roof.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.roof === opt.id,
+          multiplier: state.buildingSqFt,
+          unitLabel: 'sq ft',
+          onClickAttr: `selectOption('roof', '${opt.id}')`
+        })
+      ).join('');
+    }
+
+    function renderStep5() {
+      const bSq = state.buildingSqFt;
+      document.getElementById('s5-bldg-headline').textContent = `${bSq.toLocaleString()} sq ft`;
+      document.getElementById('s5-floor-mult').textContent = bSq.toLocaleString();
+      document.getElementById('s5-iwall-mult').textContent = bSq.toLocaleString();
+      document.getElementById('s5-hvac-mult').textContent = bSq.toLocaleString();
+
+      document.getElementById('s5-floor-cards').innerHTML = CATALOG.interiorFloor.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.interiorFloor === opt.id,
+          multiplier: bSq,
+          unitLabel: 'sq ft',
+          onClickAttr: `selectOption('interiorFloor', '${opt.id}')`
+        })
+      ).join('');
+
+      document.getElementById('s5-iwall-cards').innerHTML = CATALOG.interiorWall.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.interiorWall === opt.id,
+          multiplier: bSq,
+          unitLabel: 'sq ft',
+          onClickAttr: `selectOption('interiorWall', '${opt.id}')`
+        })
+      ).join('');
+
+      document.getElementById('s5-hvac-cards').innerHTML = CATALOG.hvac.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.hvac === opt.id,
+          multiplier: bSq,
+          unitLabel: 'sq ft',
+          onClickAttr: `selectOption('hvac', '${opt.id}')`
+        })
+      ).join('');
+    }
+
+    function renderStep6() {
+      document.getElementById('s6-restroom-cards').innerHTML = CATALOG.restrooms.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.restrooms === opt.id,
+          multiplier: 1,
+          unitLabel: '',
+          onClickAttr: `selectOption('restrooms', '${opt.id}')`
+        })
+      ).join('');
+
+      document.getElementById('s6-plumbing-addons').innerHTML = CATALOG.plumbingAddons.map(addon => {
+        const active = !!state.plumbingAddons[addon.id];
+        return `
+          <button type="button" onclick="toggleNestedAddon('plumbingAddons', '${addon.id}')"
+            class="chunky-btn p-4 rounded-2xl border-4 border-b-[6px] text-left flex flex-col justify-between gap-3 cursor-pointer ${
+              active
+                ? 'border-yellow-400 bg-slate-950 text-white shadow-xl ring-2 ring-orange-500'
+                : 'border-slate-800 bg-slate-950/75 hover:border-slate-600 text-slate-300'
+            }">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-2xl">${addon.icon}</span>
+                <span class="px-2.5 py-0.5 rounded-lg font-black text-[11px] uppercase ${
+                  active ? 'bg-yellow-400 text-slate-950' : 'bg-slate-800 text-slate-400'
+                }">
+                  ${active ? '✓ INCLUDED' : 'CLICK TO ADD'}
+                </span>
+              </div>
+              <div class="font-display font-bold text-base sm:text-lg text-white leading-snug pt-0.5">
+                ${escapeHTML(addon.name)}
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                ${escapeHTML(addon.desc)}
+              </p>
+            </div>
+            <div class="pt-2.5 border-t border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400">Package Cost:</span>
+              <span class="font-mono font-extrabold text-base ${active ? 'text-yellow-400' : 'text-slate-200'}">
+                ${formatCurrency(addon.rate)}
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStep7() {
+      document.getElementById('s7-grid-cards').innerHTML = CATALOG.powerGrid.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.powerGrid === opt.id,
+          multiplier: 1,
+          unitLabel: '',
+          onClickAttr: `selectOption('powerGrid', '${opt.id}')`
+        })
+      ).join('');
+
+      document.getElementById('s7-lighting-cards').innerHTML = CATALOG.lighting.map(opt =>
+        buildOptionCardHTML({
+          opt,
+          isSelected: state.lighting === opt.id,
+          multiplier: 1,
+          unitLabel: '',
+          onClickAttr: `selectOption('lighting', '${opt.id}')`
+        })
+      ).join('');
+
+      document.getElementById('s7-tech-addons').innerHTML = CATALOG.techAddons.map(addon => {
+        const active = !!state.techAddons[addon.id];
+        return `
+          <button type="button" onclick="toggleNestedAddon('techAddons', '${addon.id}')"
+            class="chunky-btn p-4 rounded-2xl border-4 border-b-[6px] text-left flex flex-col justify-between gap-3 cursor-pointer ${
+              active
+                ? 'border-yellow-400 bg-slate-950 text-white shadow-xl ring-2 ring-orange-500'
+                : 'border-slate-800 bg-slate-950/75 hover:border-slate-600 text-slate-300'
+            }">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-2xl">${addon.icon}</span>
+                <span class="px-2.5 py-0.5 rounded-lg font-black text-[11px] uppercase ${
+                  active ? 'bg-orange-500 text-slate-950' : 'bg-slate-800 text-slate-400'
+                }">
+                  ${active ? '✓ INCLUDED' : 'CLICK TO ADD'}
+                </span>
+              </div>
+              <div class="font-display font-bold text-base sm:text-lg text-white leading-snug pt-0.5">
+                ${escapeHTML(addon.name)}
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                ${escapeHTML(addon.desc)}
+              </p>
+            </div>
+            <div class="pt-2.5 border-t border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400">System Cost:</span>
+              <span class="font-mono font-extrabold text-base ${active ? 'text-yellow-400' : 'text-slate-200'}">
+                ${formatCurrency(addon.rate)}
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStep8() {
+      const grid = document.getElementById('s8-gear-grid');
+      const stepperCards = CATALOG.siteGearSteppers.map(gear => {
+        const qty = state[gear.key] || 0;
+        const sub = qty * gear.rate;
+        return `
+          <div class="p-4 rounded-2xl bg-slate-950 border-4 border-b-[6px] ${qty > 0 ? 'border-yellow-400' : 'border-slate-800'} flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-2xl">${gear.icon}</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-orange-500/20 border border-orange-500/60 text-orange-300 font-mono font-extrabold text-xs">
+                  ${formatCurrency(gear.rate)} / each
+                </span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white leading-snug">${escapeHTML(gear.name)}</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">${escapeHTML(gear.desc)}</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="stepValue('${gear.key}', -1, ${gear.min}, ${gear.max})"
+                  class="chunky-btn w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-yellow-400 font-mono font-extrabold text-lg cursor-pointer">
+                  −
+                </button>
+                <span class="font-mono font-extrabold text-lg text-white w-8 text-center">${qty}</span>
+                <button type="button" onclick="stepValue('${gear.key}', 1, ${gear.min}, ${gear.max})"
+                  class="chunky-btn w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-yellow-400 font-mono font-extrabold text-lg cursor-pointer">
+                  +
+                </button>
+              </div>
+              <span class="font-mono font-extrabold text-base ${qty > 0 ? 'text-yellow-400' : 'text-slate-500'}">
+                ${formatCurrency(sub)}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const archActive = state.entranceArchway;
+      const archCard = `
+        <button type="button" onclick="toggleBooleanState('entranceArchway')"
+          class="chunky-btn p-4 rounded-2xl border-4 border-b-[6px] text-left flex flex-col justify-between gap-3 cursor-pointer ${
+            archActive
+              ? 'border-yellow-400 bg-slate-950 text-white shadow-xl ring-2 ring-orange-500'
+              : 'border-slate-800 bg-slate-950/75 hover:border-slate-600 text-slate-300'
+          }">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-2xl">🌉</span>
+              <span class="px-2.5 py-0.5 rounded-lg font-black text-[11px] uppercase ${
+                archActive ? 'bg-yellow-400 text-slate-950' : 'bg-slate-800 text-slate-400'
+              }">
+                ${archActive ? '✓ INCLUDED' : 'CLICK TO ADD'}
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white leading-snug">Custom Entrance Archway Sign</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              20-ft wide structural steel gateway arch with illuminated LED lettering for your public space name.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-400">Archway Cost:</span>
+            <span class="font-mono font-extrabold text-base ${archActive ? 'text-yellow-400' : 'text-slate-200'}">
+              $16,500
+            </span>
+          </div>
+        </button>
+      `;
+
+      grid.innerHTML = stepperCards + archCard;
+    }
+
+    // -----------------------------------------------------------------
+    // 10. STEP 09: FOREMAN MAYA DETERMINISTIC CONSULTANT PARSER
+    // -----------------------------------------------------------------
+    const CONSULTANT_ARCHETYPES = [
+      {
+        id: 'skate',
+        keywords: ['skate', 'skatepark', 'skate park', 'rink', 'roller', 'ice rink', 'bmx', 'scooter', 'ramp', 'bowl'],
+        title: 'Custom Skate / Action Rink Package',
+        defaultSqFt: 2500,
+        buildParts: (sqFt, count, isIndoor) => [
+          {
+            category: 'Construction',
+            name: isIndoor ? 'Insulated Steel Rink Shell & Subfloor' : 'Reinforced Concrete Skate Bowl, Ramps & Steel Coping',
+            qtyNum: sqFt,
+            qtyText: `${sqFt.toLocaleString()} sq ft`,
+            rateNum: isIndoor ? 160 : 52,
+            rateText: isIndoor ? '$160/sq ft' : '$52/sq ft',
+            total: sqFt * (isIndoor ? 160 : 52)
+          },
+          {
+            category: 'Finishes',
+            name: 'High-Density Smooth Concrete Perimeter Deck & Safety Railings',
+            qtyNum: Math.round(sqFt * 0.35),
+            qtyText: `${Math.round(sqFt * 0.35).toLocaleString()} sq ft`,
+            rateNum: 15,
+            rateText: '$15/sq ft',
+            total: Math.round(sqFt * 0.35) * 15
+          },
+          {
+            category: 'Electrical/MEP',
+            name: 'Rink LED Sports Floodlights, Scoreboard & Power Sub-Panel',
+            qtyNum: 1,
+            qtyText: '1 electrical pkg',
+            rateNum: 34000,
+            rateText: '$34,000/pkg',
+            total: 34000
+          }
+        ]
+      },
+      {
+        id: 'water',
+        keywords: ['pool', 'water', 'splash', 'fountain', 'slide', 'lazy river', 'aquatic', 'spray', 'swim'],
+        title: 'Aquatic Pool & Water Feature Package',
+        defaultSqFt: 2500,
+        buildParts: (sqFt) => [
+          {
+            category: 'Construction',
+            name: 'Reinforced Shotcrete Pool Basin / Underground Filtration Vault',
+            qtyNum: sqFt,
+            qtyText: `${sqFt.toLocaleString()} sq ft`,
+            rateNum: 115,
+            rateText: '$115/sq ft',
+            total: sqFt * 115
+          },
+          {
+            category: 'Finishes',
+            name: 'Non-Slip Aquatic Safety Decking & Stainless Trench Drains',
+            qtyNum: Math.round(sqFt * 0.4),
+            qtyText: `${Math.round(sqFt * 0.4).toLocaleString()} sq ft`,
+            rateNum: 20,
+            rateText: '$20/sq ft',
+            total: Math.round(sqFt * 0.4) * 20
+          },
+          {
+            category: 'Electrical/MEP',
+            name: 'Commercial Pump Room, UV Sanitizer & GFCI Underwater LEDs',
+            qtyNum: 1,
+            qtyText: '1 mechanical pkg',
+            rateNum: 68000,
+            rateText: '$68,000/pkg',
+            total: 68000
+          }
+        ]
+      },
+      {
+        id: 'arcade',
+        keywords: ['arcade', 'vr', 'gaming', 'esports', 'laser', 'laser tag', 'bowling', 'trampoline', 'arena'],
+        title: 'Indoor Arcade & Interactive Arena Package',
+        defaultSqFt: 3000,
+        buildParts: (sqFt) => [
+          {
+            category: 'Construction',
+            name: 'Climate-Controlled Commercial Arena Shell & Acoustic Partitions',
+            qtyNum: sqFt,
+            qtyText: `${sqFt.toLocaleString()} sq ft`,
+            rateNum: 195,
+            rateText: '$195/sq ft',
+            total: sqFt * 195
+          },
+          {
+            category: 'Finishes',
+            name: 'UV-Reactive Carpet Tile, Acoustic Wall Panels & Prize Counter',
+            qtyNum: sqFt,
+            qtyText: `${sqFt.toLocaleString()} sq ft`,
+            rateNum: 24,
+            rateText: '$24/sq ft',
+            total: sqFt * 24
+          },
+          {
+            category: 'Electrical/MEP',
+            name: 'High-Density Dedicated Arcade Circuits, Dedicated AC & Neon LEDs',
+            qtyNum: sqFt,
+            qtyText: `${sqFt.toLocaleString()} sq ft`,
+            rateNum: 32,
+            rateText: '$32/sq ft',
+            total: sqFt * 32
+          }
+        ]
+      },
+      {
+        id: 'stage',
+        keywords: ['stage', 'amphitheater', 'concert', 'music', 'band', 'theater', 'movie', 'screen'],
+        title: 'Outdoor Amphitheater & Performance Stage',
+        defaultSqFt: 2000,
+        buildParts: (sqFt) => [
+          {
+            category: 'Construction',
+            name: 'Covered Acoustic Steel-Truss Performance Stage & Backstage Room',
+            qtyNum: sqFt,
+            qtyText: `${sqFt.toLocaleString()} sq ft`,
+            rateNum: 155,
+            rateText: '$155/sq ft',
+            total: sqFt * 155
+          },
+          {
+            category: 'Finishes',
+            name: 'Hardwood Stage Decking & Acoustic Reflector Baffles',
+            qtyNum: sqFt,
+            qtyText: `${sqFt.toLocaleString()} sq ft`,
+            rateNum: 22,
+            rateText: '$22/sq ft',
+            total: sqFt * 22
+          },
+          {
+            category: 'Electrical/MEP',
+            name: 'Line-Array Concert Sound Rig, Stage Lighting & 400A Cam-Lok Power',
+            qtyNum: 1,
+            qtyText: '1 AV & power pkg',
+            rateNum: 65000,
+            rateText: '$65,000/pkg',
+            total: 65000
+          }
+        ]
+      },
+      {
+        id: 'adventure',
+        keywords: ['zip', 'zipline', 'zip line', 'climbing', 'rock wall', 'ropes', 'ninja', 'obstacle', 'playground'],
+        title: 'Adventure Climbing Tower & Aerial Course',
+        defaultSqFt: 1800,
+        buildParts: (sqFt) => [
+          {
+            category: 'Construction',
+            name: '45-Ft Structural Steel Launch Tower, Foundations & Zip Cables',
+            qtyNum: 1,
+            qtyText: '1 aerial structure',
+            rateNum: 145000,
+            rateText: '$145,000/unit',
+            total: 145000
+          },
+          {
+            category: 'Finishes',
+            name: 'Poured-in-Place EPDM Impact Safety Surfacing & Harness Deck',
+            qtyNum: sqFt,
+            qtyText: `${sqFt.toLocaleString()} sq ft`,
+            rateNum: 19,
+            rateText: '$19/sq ft',
+            total: sqFt * 19
+          },
+          {
+            category: 'Electrical/MEP',
+            name: 'Tower Beacon Lighting, Wind Sensors & Automated Braking Controls',
+            qtyNum: 1,
+            qtyText: '1 safety system',
+            rateNum: 22000,
+            rateText: '$22,000/unit',
+            total: 22000
+          }
+        ]
+      },
+      {
+        id: 'greenhouse',
+        keywords: ['greenhouse', 'conservatory', 'garden', 'botanical', 'orchard', 'farm', 'nature'],
+        title: 'Botanical Glass Greenhouse & Discovery Wing',
+        defaultSqFt: 2400,
+        buildParts: (sqFt) => [
+          {
+            category: 'Construction',
+            name: 'Double-Glazed Polycarbonate & Aluminum Greenhouse Frame',
+            qtyNum: sqFt,
+            qtyText: `${sqFt.toLocaleString()} sq ft`,
+            rateNum: 135,
+            rateText: '$135/sq ft',
+            total: sqFt * 135
+          },
+          {
+            category: 'Finishes',
+            name: 'Permeable Brick Walkways & Cedar Raised Planting Tables',
+            qtyNum: sqFt,
+            qtyText: `${sqFt.toLocaleString()} sq ft`,
+            rateNum: 18,
+            rateText: '$18/sq ft',
+            total: sqFt * 18
+          },
+          {
+            category: 'Electrical/MEP',
+            name: 'Automated Misting System, Grow Lights & Exhaust Louvers',
+            qtyNum: 1,
+            qtyText: '1 climate pkg',
+            rateNum: 36000,
+            rateText: '$36,000/pkg',
+            total: 36000
+          }
+        ]
+      }
+    ];
+
+    const CONSULTANT_MODIFIERS = [
+      {
+        keywords: ['food', 'snack', 'cafe', 'taco', 'pizza', 'ice cream', 'kitchen', 'restaurant', 'diner', 'burger', 'boba', 'coffee'],
+        buildPart: () => ({
+          category: 'Electrical/MEP',
+          name: 'Commercial Snack Bar / Cafe Kitchen (Plumbing, Grease Trap & Vent Hood)',
+          qtyNum: 450,
+          qtyText: '450 sq ft',
+          rateNum: 410,
+          rateText: '$410/sq ft',
+          total: 450 * 410
+        })
+      },
+      {
+        keywords: ['dj', 'booth', 'sound', 'speakers', 'audio', 'karaoke'],
+        buildPart: () => ({
+          category: 'Electrical/MEP',
+          name: 'Elevated DJ Booth, Subwoofers & Zone Sound Mixer',
+          qtyNum: 1,
+          qtyText: '1 audio booth',
+          rateNum: 24500,
+          rateText: '$24,500/unit',
+          total: 24500
+        })
+      },
+      {
+        keywords: ['bleacher', 'bleachers', 'seating', 'seats', 'stands', 'grandstand'],
+        buildPart: (count) => {
+          const seats = count && count >= 20 ? count : 200;
+          return {
+            category: 'Finishes',
+            name: 'Aluminum Tip-and-Roll / Fixed Spectator Bleachers',
+            qtyNum: seats,
+            qtyText: `${seats} seats`,
+            rateNum: 145,
+            rateText: '$145/seat',
+            total: seats * 145
+          };
+        }
+      },
+      {
+        keywords: ['neon', 'led', 'lights', 'lighting', 'laser', 'sign'],
+        buildPart: () => ({
+          category: 'Electrical/MEP',
+          name: 'Custom Architectural Neon & Programmable LED Accent Package',
+          qtyNum: 1,
+          qtyText: '1 lighting pkg',
+          rateNum: 19500,
+          rateText: '$19,500/pkg',
+          total: 19500
+        })
+      },
+      {
+        keywords: ['climbing', 'rock wall', 'bouldering'],
+        buildPart: () => ({
+          category: 'Construction',
+          name: '30-Ft Textured Fiberglass Climbing Wall & Auto-Belays',
+          qtyNum: 1,
+          qtyText: '1 climbing wall',
+          rateNum: 58000,
+          rateText: '$58,000/unit',
+          total: 58000
+        })
+      },
+      {
+        keywords: ['greenhouse', 'garden', 'botanical'],
+        buildPart: () => ({
+          category: 'Construction',
+          name: 'Glass & Aluminum Botanical Greenhouse Pavilion',
+          qtyNum: 1200,
+          qtyText: '1,200 sq ft',
+          rateNum: 135,
+          rateText: '$135/sq ft',
+          total: 1200 * 135
+        })
+      }
+    ];
+
+    function useConsultantChip(promptText) {
+      const inp = document.getElementById('inp-consultant-prompt');
+      inp.value = promptText;
+      runConsultantEstimator();
+    }
+
+    function runConsultantEstimator() {
+      const inp = document.getElementById('inp-consultant-prompt');
+      const rawPrompt = inp.value.trim();
+
+      if (!rawPrompt) {
+        showToast('Type a custom attraction idea first (or click one of the yellow/orange quick-fill chips)!', 'warning');
+        return;
+      }
+
+      if (containsBlockedContent(rawPrompt)) {
+        showToast(
+          'Foreman Maya: "I cannot put that on an official city building permit! Describe a school-appropriate attraction, ride, or building."',
+          'error'
+        );
+        return;
+      }
+
+      const lower = rawPrompt.toLowerCase();
+
+      // Extract square footage (e.g., "2,500 sq ft" or "3000 sqft")
+      const sqftMatch = lower.match(/(\d[\d,]*)\s*(?:sq\s*ft|sqft|square\s*feet)/i);
+      const explicitSqFt = sqftMatch ? Math.max(300, Math.min(50000, parseInt(sqftMatch[1].replace(/,/g, ''), 10))) : null;
+
+      // Extract unit count (e.g., "300 bleachers", "6 shelters")
+      const countMatch = lower.match(/\b(\d{1,4})\s*(?:bleachers?|seats?|shelters?|cabanas?|stalls?|courts?|tables?|trees?|lights?)\b/i);
+      const explicitCount = countMatch ? Math.max(1, Math.min(3000, parseInt(countMatch[1], 10))) : null;
+
+      const isIndoor = /\b(indoor|inside|enclosed|building|hall|arena|ac)\b/i.test(lower);
+
+      // Match primary archetype
+      let matchedArch = null;
+      for (const arch of CONSULTANT_ARCHETYPES) {
+        if (arch.keywords.some(kw => lower.includes(kw))) {
+          matchedArch = arch;
+          break;
+        }
+      }
+
+      const parts = [];
+      let usedSqFt = explicitSqFt;
+      let noteText = '';
+
+      if (matchedArch) {
+        usedSqFt = explicitSqFt || matchedArch.defaultSqFt;
+        noteText = explicitSqFt
+          ? `Sized to your exact ${usedSqFt.toLocaleString()} sq ft request.`
+          : `No square footage typed, so Foreman Maya estimated a standard ${usedSqFt.toLocaleString()} sq ft commercial footprint.`;
+        parts.push(...matchedArch.buildParts(usedSqFt, explicitCount, isIndoor));
+      } else {
+        usedSqFt = explicitSqFt || 1800;
+        noteText = explicitSqFt
+          ? `Custom build sized to ${usedSqFt.toLocaleString()} sq ft.`
+          : `No square footage typed, so Foreman Maya used a standard 1,800 sq ft commercial footprint.`;
+        parts.push(
+          {
+            category: 'Construction',
+            name: `Custom Structural Build: "${rawPrompt.slice(0, 42)}${rawPrompt.length > 42 ? '...' : ''}"`,
+            qtyNum: usedSqFt,
+            qtyText: `${usedSqFt.toLocaleString()} sq ft`,
+            rateNum: isIndoor ? 180 : 115,
+            rateText: isIndoor ? '$180/sq ft' : '$115/sq ft',
+            total: usedSqFt * (isIndoor ? 180 : 115)
+          },
+          {
+            category: 'Finishes',
+            name: 'Commercial Architectural Surfacing, Railings & Signage',
+            qtyNum: Math.round(usedSqFt * 0.4),
+            qtyText: `${Math.round(usedSqFt * 0.4).toLocaleString()} sq ft`,
+            rateNum: 18,
+            rateText: '$18/sq ft',
+            total: Math.round(usedSqFt * 0.4) * 18
+          }
+        );
+      }
+
+      // Append secondary modifiers
+      CONSULTANT_MODIFIERS.forEach(mod => {
+        if (mod.keywords.some(kw => lower.includes(kw))) {
+          const addonPart = mod.buildPart(explicitCount);
+          const duplicate = parts.some(p => p.name === addonPart.name);
+          if (!duplicate) {
+            parts.push(addonPart);
+          }
+        }
+      });
+
+      // Guarantee at least 3 buyable contractor parts
+      if (parts.length < 3) {
+        parts.push({
+          category: 'Electrical/MEP',
+          name: 'Dedicated Power Sub-Panel, Safety Lighting & Utility Tie-In',
+          qtyNum: 1,
+          qtyText: '1 hookup',
+          rateNum: 22000,
+          rateText: '$22,000/unit',
+          total: 22000
+        });
+      }
+
+      const hardSubtotal = parts.reduce((s, p) => s + p.total, 0);
+      const permitShare = Math.round(hardSubtotal * 0.20);
+
+      state.lastConsultantPreview = {
+        prompt: rawPrompt,
+        title: matchedArch ? matchedArch.title : `Custom Build: ${rawPrompt}`,
+        note: noteText,
+        parts,
+        hardSubtotal,
+        permitShare
+      };
+
+      renderConsultantPreview();
+    }
+
+    function renderConsultantPreview() {
+      const box = document.getElementById('consultant-preview-box');
+      const data = state.lastConsultantPreview;
+      if (!data) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      document.getElementById('consultant-preview-title').textContent = data.title;
+      document.getElementById('consultant-preview-note').textContent = data.note;
+      document.getElementById('consultant-preview-subtotal').textContent = formatCurrency(data.hardSubtotal);
+
+      const partsHTML = data.parts.map((p, idx) => `
+        <div class="p-3 rounded-xl bg-slate-950 border-2 border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-yellow-400 text-slate-950 font-black text-[10px] uppercase">
+                ${escapeHTML(p.category)}
+              </span>
+              <span class="font-bold text-sm text-white">${escapeHTML(p.name)}</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5 font-mono">
+              ${escapeHTML(p.qtyText)} • ${escapeHTML(p.rateText)}
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-mono font-extrabold text-sm text-yellow-400">${formatCurrency(p.total)}</span>
+            <button type="button" onclick="addSingleConsultantPart(${idx})"
+              class="chunky-btn px-2.5 py-1 rounded-lg bg-orange-500 hover:bg-orange-400 border-2 border-slate-950 text-slate-950 font-black text-xs cursor-pointer">
+              + Add Part
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const permitInfoHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-950/60 border-2 border-dashed border-orange-500/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-orange-300">
+            🏛️ Permits &amp; Engineering (20%): Automatically adds +${formatCurrency(data.permitShare)} to your Grand Total when added
+          </span>
+        </div>
+      `;
+
+      document.getElementById('consultant-preview-list').innerHTML = partsHTML + permitInfoHTML;
+    }
+
+    function addSingleConsultantPart(idx) {
+      if (!state.lastConsultantPreview) return;
+      const part = state.lastConsultantPreview.parts[idx];
+      if (!part) return;
+
+      state.addedConsultantParts.push({
+        ...part,
+        uid: 'cpart-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        sourcePrompt: state.lastConsultantPreview.prompt
+      });
+      renderAll();
+      showToast(`Added "${part.name}" (${formatCurrency(part.total)}) to your Cost Sheet!`, 'success');
+    }
+
+    function addAllConsultantParts() {
+      if (!state.lastConsultantPreview) return;
+      const count = state.lastConsultantPreview.parts.length;
+      state.lastConsultantPreview.parts.forEach((part, i) => {
+        state.addedConsultantParts.push({
+          ...part,
+          uid: 'cpart-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 5),
+          sourcePrompt: state.lastConsultantPreview.prompt
+        });
+      });
+      renderAll();
+      showToast(`Added all ${count} buyable parts (${formatCurrency(state.lastConsultantPreview.hardSubtotal)}) to your Cost Sheet!`, 'success');
+    }
+
+    function removeAddedConsultantPart(uid) {
+      state.addedConsultantParts = state.addedConsultantParts.filter(p => p.uid !== uid);
+      renderAll();
+      showToast('Removed custom part from your Cost Sheet.', 'warning');
+    }
+
+    // -----------------------------------------------------------------
+    // 11. RENDER STEP 09 (ADDED CUSTOM PARTS + GROUPED COST SHEET)
+    // -----------------------------------------------------------------
+    function renderStep9() {
+      const cost = calculateCostBreakdown();
+
+      // Custom Consultant Parts Ledger
+      const customSub = state.addedConsultantParts.reduce((s, p) => s + p.total, 0);
+      document.getElementById('s9-custom-count').textContent = state.addedConsultantParts.length;
+      document.getElementById('s9-custom-subtotal').textContent = formatCurrency(customSub);
+
+      const addedContainer = document.getElementById('s9-added-custom-list');
+      if (state.addedConsultantParts.length === 0) {
+        addedContainer.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-950/70 border-2 border-dashed border-slate-800 text-center text-xs font-bold text-slate-400">
+            No custom consultant parts added yet. Type an idea above and click "Break Into Buyable Parts"!
+          </div>
+        `;
+      } else {
+        addedContainer.innerHTML = state.addedConsultantParts.map(p => `
+          <div class="p-3 rounded-xl bg-slate-950 border border-orange-500/50 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-orange-500 text-slate-950 font-black text-[10px] uppercase mr-1.5">
+                ${escapeHTML(p.category)}
+              </span>
+              <span class="font-bold text-sm text-white">${escapeHTML(p.name)}</span>
+              <div class="text-[11px] text-slate-400 font-mono mt-0.5">${escapeHTML(p.qtyText)} • ${escapeHTML(p.rateText)}</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-mono font-extrabold text-sm text-yellow-400">${formatCurrency(p.total)}</span>
+              <button type="button" onclick="removeAddedConsultantPart('${p.uid}')"
+                class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-500 text-rose-200 font-black text-xs cursor-pointer">
+                Remove
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Sheet Titles
+      document.getElementById('s9-sheet-title').textContent = `Complete Itemized Cost Sheet — ${state.projectName}`;
+      document.getElementById('s9-sheet-subtitle').textContent =
+        `${state.acreage.toFixed(1)} Acres (${cost.lotSqFt.toLocaleString()} sq ft) • ${state.pavedSqFt.toLocaleString()} Paved sq ft • ${state.greenSqFt.toLocaleString()} Green sq ft • ${state.buildingSqFt.toLocaleString()} Building sq ft`;
+      document.getElementById('s9-sheet-badge-total').textContent = formatCurrency(cost.grandTotal);
+
+      // Group rows by trade category
+      const groups = [];
+      const groupMap = new Map();
+      cost.items.forEach(item => {
+        if (!groupMap.has(item.trade)) {
+          const g = { trade: item.trade, rows: [], subtotal: 0 };
+          groupMap.set(item.trade, g);
+          groups.push(g);
+        }
+        const g = groupMap.get(item.trade);
+        g.rows.push(item);
+        g.subtotal += item.total;
+      });
+
+      const tbody = document.getElementById('s9-cost-tbody');
+      tbody.innerHTML = groups.map(g => {
+        const headerRow = `
+          <tr class="bg-slate-900/95 border-t-2 border-slate-700">
+            <td colspan="4" class="py-2.5 px-4 font-display font-bold text-sm text-orange-400 uppercase tracking-wider">
+              ${escapeHTML(g.trade)}
+            </td>
+            <td class="py-2.5 px-4 text-right font-mono font-extrabold text-xs text-orange-300">
+              Trade Subtotal: ${formatCurrency(g.subtotal)}
+            </td>
+            <td></td>
+          </tr>
+        `;
+
+        const itemRows = g.rows.map(r => `
+          <tr class="hover:bg-slate-900/60">
+            <td class="py-3 px-4 font-bold text-white">${escapeHTML(r.desc)}</td>
+            <td class="py-3 px-4 text-slate-300">${escapeHTML(r.spec)}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-300">${escapeHTML(r.qtyText)}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-300">${escapeHTML(r.rateText)}</td>
+            <td class="py-3 px-4 text-right font-mono font-extrabold text-sm text-yellow-400">${formatCurrency(r.total)}</td>
+            <td class="py-3 px-4 text-center">
+              ${
+                r.removable
+                  ? `<button type="button" onclick="removeAddedConsultantPart('${r.uid}')" class="px-2 py-1 rounded bg-rose-950 hover:bg-rose-900 border border-rose-500 text-rose-200 font-black text-[11px] cursor-pointer">Remove</button>`
+                  : `<button type="button" onclick="goStep(${r.step})" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-yellow-300 font-bold text-[11px] cursor-pointer">Edit</button>`
+              }
+            </td>
+          </tr>
+        `).join('');
+
+        return headerRow + itemRows;
+      }).join('');
+
+      // Table Footer: Hard Construction Subtotal + 20% Permits + Grand Total Build Cost
+      document.getElementById('s9-cost-tfoot').innerHTML = `
+        <tr class="bg-slate-900 text-white border-t-4 border-slate-700">
+          <td colspan="4" class="py-3.5 px-4 text-right font-black text-xs uppercase tracking-wider">
+            Hard Construction Subtotal
+          </td>
+          <td class="py-3.5 px-4 text-right font-mono font-extrabold text-base text-white">
+            ${formatCurrency(cost.hardSubtotal)}
+          </td>
+          <td></td>
+        </tr>
+        <tr class="bg-slate-900 text-orange-300 border-t border-slate-800">
+          <td colspan="4" class="py-3.5 px-4 text-right font-black text-xs uppercase tracking-wider">
+            20% City Permits, Architecture &amp; Engineering Fee
+          </td>
+          <td class="py-3.5 px-4 text-right font-mono font-extrabold text-base text-orange-300">
+            ${formatCurrency(cost.permitCosts)}
+          </td>
+          <td></td>
+        </tr>
+        <tr class="bg-yellow-400 text-slate-950 border-t-4 border-orange-600">
+          <td colspan="4" class="py-4 px-4 text-right font-black text-sm sm:text-base uppercase tracking-wider">
+            GRAND TOTAL BUILD COST
+          </td>
+          <td class="py-4 px-4 text-right font-mono font-extrabold text-xl sm:text-2xl text-slate-950">
+            ${formatCurrency(cost.grandTotal)}
+          </td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    // -----------------------------------------------------------------
+    // 12. EXPORT 1: GOOGLE SHEETS CSV (.csv) WITH LIVE =SUM(...) FORMULAS
+    // -----------------------------------------------------------------
+    function csvEscape(val) {
+      const s = String(val ?? '');
+      if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function exportCostCSV() {
+      const cost = calculateCostBreakdown();
+      const rows = [
+        ['PUBLIC SPACE DESIGN — DATA SHEET 04: CONTRACTOR & COST ESTIMATE'],
+        ['Project Name', state.projectName],
+        ['Lot Size', `${state.acreage.toFixed(1)} acres (${cost.lotSqFt.toLocaleString()} sq ft)`],
+        ['Paved Area', `${state.pavedSqFt.toLocaleString()} sq ft`],
+        ['Landscaped Area', `${state.greenSqFt.toLocaleString()} sq ft`],
+        ['Building Footprint', `${state.buildingSqFt.toLocaleString()} sq ft`],
+        [],
+        ['Trade Category', 'Item Description', 'Material / Spec Chosen', 'Quantity', 'Unit Rate', 'Line Cost']
+      ];
+
+      // Data rows begin on Row 9 in spreadsheet
+      const startRow = 9;
+      cost.items.forEach(item => {
+        rows.push([
+          item.trade,
+          item.desc,
+          item.spec,
+          item.qtyText,
+          item.rateText,
+          item.total
+        ]);
+      });
+
+      const endRow = startRow + cost.items.length - 1;
+      const hardRow = endRow + 1;
+      const permitRow = endRow + 2;
+
+      rows.push([
+        'Hard Construction Subtotal',
+        'Total of all construction trades & custom parts',
+        '',
+        '',
+        '',
+        `=SUM(F${startRow}:F${endRow})`
+      ]);
+
+      rows.push([
+        'City Permits & Engineering (20%)',
+        'Municipal permits, architecture & engineering fee',
+        '20% of Hard Construction',
+        '',
+        '',
+        `=ROUND(F${hardRow}*0.20, 0)`
+      ]);
+
+      rows.push([
+        'GRAND TOTAL BUILD COST',
+        'Complete Public Space Construction Cost',
+        '',
+        '',
+        '',
+        `=SUM(F${hardRow}:F${permitRow})`
+      ]);
+
+      const csvString = rows.map(r => r.map(csvEscape).join(',')).join('\r\n');
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const slug = state.projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'public-space';
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug}-data-sheet-04-cost-sheet.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('Downloaded Google Sheets CSV with live =SUM() formulas! Import into Google Sheets via File -> Import.', 'success');
+    }
+
+    // -----------------------------------------------------------------
+    // 13. EXPORT 2: SLIDE 04 COST SHEET PNG (1600x900) + PREVIEW MODAL
+    // -----------------------------------------------------------------
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawHazardStripe(ctx, x, y, w, h) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.fillStyle = '#090D16';
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = '#FACC15';
+      for (let i = -h; i < w + h; i += 32) {
+        ctx.beginPath();
+        ctx.moveTo(x + i, y + h);
+        ctx.lineTo(x + i + 16, y + h);
+        ctx.lineTo(x + i + 16 + h, y);
+        ctx.lineTo(x + i + h, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function exportSlide04PNG() {
+      const canvas = document.getElementById('export-canvas');
+      const ctx = canvas.getContext('2d');
+      const cost = calculateCostBreakdown();
+
+      // 1. Dark Asphalt Base
+      ctx.fillStyle = '#090D16';
+      ctx.fillRect(0, 0, 1600, 900);
+
+      // Outer Construction Orange Frame + Top/Bottom Caution Hazard Bars
+      ctx.strokeStyle = '#F97316';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(12, 12, 1576, 876);
+      drawHazardStripe(ctx, 16, 16, 1568, 16);
+      drawHazardStripe(ctx, 16, 868, 1568, 16);
+
+      // 2. Top Header Block
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(16, 32, 1568, 128);
+
+      drawRoundRect(ctx, 44, 48, 460, 32, 8);
+      ctx.fillStyle = '#FACC15';
+      ctx.fill();
+      ctx.fillStyle = '#090D16';
+      ctx.font = '800 16px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('DATA SHEET 04 // CONTRACTOR COST SHEET', 60, 70);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 40px "Fredoka", sans-serif';
+      const titleClipped = state.projectName.length > 36 ? state.projectName.slice(0, 36) + '...' : state.projectName;
+      ctx.fillText(titleClipped, 44, 130);
+
+      // Grand Total Build Cost Badge on Top Right
+      drawRoundRect(ctx, 1080, 44, 476, 102, 18);
+      ctx.fillStyle = '#FACC15';
+      ctx.fill();
+      ctx.strokeStyle = '#EA580C';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#090D16';
+      ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('GRAND TOTAL BUILD COST (INCL. 20% PERMITS)', 1106, 74);
+
+      ctx.fillStyle = '#090D16';
+      ctx.font = '800 42px "JetBrains Mono", monospace';
+      ctx.fillText(formatCurrency(cost.grandTotal), 1106, 126);
+
+      // 3. Three Site & Cost Summary KPI Cards
+      const kpis = [
+        {
+          label: 'LOT & BUILDING SPECS',
+          val: `${state.acreage.toFixed(1)} Acres • ${state.buildingSqFt.toLocaleString()} Bldg sq ft`,
+          sub: `${state.pavedSqFt.toLocaleString()} Paved sq ft • ${state.greenSqFt.toLocaleString()} Landscaped sq ft`,
+          border: '#F97316',
+          valColor: '#FFFFFF'
+        },
+        {
+          label: 'HARD CONSTRUCTION SUBTOTAL',
+          val: formatCurrency(cost.hardSubtotal),
+          sub: `${cost.items.length} Itemized Materials, Systems & Custom Parts`,
+          border: '#FACC15',
+          valColor: '#FACC15'
+        },
+        {
+          label: 'CITY PERMITS & ENGINEERING (20%)',
+          val: formatCurrency(cost.permitCosts),
+          sub: 'Municipal Permits, Architectural Plans & Engineering',
+          border: '#F97316',
+          valColor: '#FB923C'
+        }
+      ];
+
+      kpis.forEach((k, i) => {
+        const kx = 44 + i * 512;
+        const ky = 178;
+        drawRoundRect(ctx, kx, ky, 488, 106, 18);
+        ctx.fillStyle = '#0F172A';
+        ctx.fill();
+        ctx.strokeStyle = k.border;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '800 14px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(k.label, kx + 20, ky + 30);
+
+        ctx.fillStyle = k.valColor;
+        ctx.font = '800 28px "JetBrains Mono", monospace';
+        ctx.fillText(k.val, kx + 20, ky + 68);
+
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(k.sub, kx + 20, ky + 92);
+      });
+
+      // 4. Left Panel: Trade Category Breakdown Bars (640px wide)
+      drawRoundRect(ctx, 44, 304, 640, 544, 20);
+      ctx.fillStyle = '#0F172A';
+      ctx.fill();
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#FACC15';
+      ctx.font = '700 24px "Fredoka", sans-serif';
+      ctx.fillText('Cost Breakdown by Trade Category', 70, 344);
+
+      const getTradeSum = (prefix) =>
+        cost.items.filter(r => r.trade.startsWith(prefix)).reduce((s, r) => s + r.total, 0);
+
+      const bars = [
+        { label: '01 Lot & Fencing', val: getTradeSum('01'), color: '#F97316' },
+        { label: '02 Paving & Walkways', val: getTradeSum('02'), color: '#FACC15' },
+        { label: '03 Landscaping & Shade', val: getTradeSum('03'), color: '#FB923C' },
+        { label: '04 Building Shell & Roof', val: getTradeSum('04'), color: '#FDE047' },
+        { label: '05 Interior & HVAC', val: getTradeSum('05'), color: '#EA580C' },
+        { label: '06–08 Plumbing, Power & Gear', val: getTradeSum('06') + getTradeSum('07') + getTradeSum('08'), color: '#FACC15' },
+        { label: '09 Custom Consultant + Permits', val: getTradeSum('09') + cost.permitCosts, color: '#F97316' }
+      ];
+
+      const maxVal = Math.max(1, ...bars.map(b => b.val));
+      bars.forEach((b, idx) => {
+        const by = 382 + idx * 64;
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(b.label, 70, by);
+
+        ctx.fillStyle = '#FACC15';
+        ctx.font = '800 15px "JetBrains Mono", monospace';
+        ctx.fillText(formatCurrency(b.val), 520, by);
+
+        drawRoundRect(ctx, 70, by + 8, 586, 20, 7);
+        ctx.fillStyle = '#1E293B';
+        ctx.fill();
+
+        const fillW = Math.max(10, Math.round((b.val / maxVal) * 586));
+        drawRoundRect(ctx, 70, by + 8, fillW, 20, 7);
+        ctx.fillStyle = b.color;
+        ctx.fill();
+      });
+
+      // 5. Right Panel: Top Highest-Cost Line Items (848px wide)
+      drawRoundRect(ctx, 708, 304, 848, 544, 20);
+      ctx.fillStyle = '#0F172A';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 24px "Fredoka", sans-serif';
+      ctx.fillText('Top Construction Line Items', 734, 344);
+
+      ctx.fillStyle = '#1E293B';
+      ctx.fillRect(732, 362, 800, 34);
+      ctx.fillStyle = '#F97316';
+      ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('ITEM & MATERIAL SPEC', 748, 384);
+      ctx.fillText('LINE COST', 1395, 384);
+
+      const topItems = [...cost.items]
+        .filter(r => r.total > 0)
+        .sort((a, b) => b.total - a.total)
+        .slice(0, 10);
+
+      topItems.forEach((row, idx) => {
+        const ry = 424 + idx * 41;
+        if (idx % 2 === 1) {
+          ctx.fillStyle = '#131C31';
+          ctx.fillRect(732, ry - 23, 800, 36);
+        }
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+        const fullLabel = `${row.desc}: ${row.spec} (${row.qtyText})`;
+        const clipped = fullLabel.length > 62 ? fullLabel.slice(0, 62) + '...' : fullLabel;
+        ctx.fillText(clipped, 748, ry);
+
+        ctx.fillStyle = '#FACC15';
+        ctx.font = '800 15px "JetBrains Mono", monospace';
+        ctx.fillText(formatCurrency(row.total), 1395, ry);
+      });
+
+      // Convert to Data URL, trigger download, and show preview modal
+      const dataUrl = canvas.toDataURL('image/png');
+      const slug = state.projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'public-space';
+      const fileName = `Slide-04-Cost-Sheet-${slug}.png`;
+
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      const modal = document.getElementById('png-preview-modal');
+      const previewImg = document.getElementById('png-preview-img');
+      const redownload = document.getElementById('png-redownload-link');
+      previewImg.src = dataUrl;
+      redownload.href = dataUrl;
+      redownload.download = fileName;
+      modal.classList.remove('hidden');
+
+      showToast('Exported 1600×900 Slide 04 Cost Sheet PNG!', 'success');
+    }
+
+    function closePngModal() {
+      document.getElementById('png-preview-modal').classList.add('hidden');
+    }
+
+    // -----------------------------------------------------------------
+    // 14. RESET & MASTER RENDER
+    // -----------------------------------------------------------------
+    function resetEstimator() {
+      state.visitedSteps = new Set([1]);
+      state.projectName = 'Merrimack Community Adventure Plaza';
+      state.acreage = 2.0;
+      state.grading = 'flat';
+      state.fence = 'steel';
+      state.pavedSqFt = 15000;
+      state.pavingSurface = 'concrete';
+      state.curbs = 'raised';
+      state.greenSqFt = 25000;
+      state.turf = 'sod';
+      state.shadeTrees = 10;
+      state.pergolas = 2;
+      state.irrigation = true;
+      state.buildingSqFt = 4000;
+      state.exteriorWall = 'fibercement';
+      state.roof = 'metal';
+      state.interiorFloor = 'lvp';
+      state.interiorWall = 'drywall';
+      state.hvac = 'standard';
+      state.restrooms = 'block6';
+      state.plumbingAddons = { fountains: true, grease: false, splashpad: false, waterfall: false };
+      state.powerGrid = 'amp800';
+      state.lighting = 'bollard';
+      state.techAddons = { wifi: true, solar: false, security: true };
+      state.picnicTables = 8;
+      state.benches = 10;
+      state.recycling = 6;
+      state.bikeRacks = 3;
+      state.kiosks = 2;
+      state.entranceArchway = true;
+      state.lastConsultantPreview = null;
+      state.addedConsultantParts = [];
+
+      document.getElementById('inp-project-name').value = state.projectName;
+      document.getElementById('inp-consultant-prompt').value = '';
+      goStep(1);
+      showToast('Started a fresh construction estimate!', 'warning');
+    }
+
+    function renderAll() {
+      syncHUD();
+      renderStep1();
+      renderStep2();
+      renderStep3();
+      renderStep4();
+      renderStep5();
+      renderStep6();
+      renderStep7();
+      renderStep8();
+      renderConsultantPreview();
+      renderStep9();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>

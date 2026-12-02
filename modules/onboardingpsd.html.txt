@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Public Space Design — Onboarding &amp; Readiness Gate</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Typography: Inter & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Fredoka', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    /* Subtle architectural blueprint grid */
+    .swiss-grid-bg {
+      background-color: #090d16;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Tactile chunky 3D button feedback */
+    .tactile-btn {
+      transition: transform 0.09s ease, box-shadow 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .tactile-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .tactile-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-animate {
+      animation: fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="swiss-grid-bg min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       VIEW 1: STUDENT ENTRY GATE ("HAVE YOU STARTED YOUR PROJECT YET?")
+  ====================================================================== -->
+  <div id="view-gate" class="min-h-screen flex flex-col justify-between p-4 sm:p-8 view-animate">
+    <header class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-slate-800">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-yellow-400 border-b-4 border-yellow-600 text-slate-950 font-display font-bold text-xl flex items-center justify-center shadow-lg">
+          PSD
+        </div>
+        <div>
+          <div class="text-[11px] font-black uppercase tracking-widest text-yellow-400">7th Grade Urban Architecture Studio</div>
+          <div class="font-display font-bold text-lg sm:text-xl text-white leading-none">Public Space Design — Onboarding Hub</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-extrabold text-slate-300">
+          Standalone Onboarding Module
+        </span>
+      </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto my-auto py-8">
+      <div class="rounded-3xl bg-slate-950/95 border-4 border-slate-800 p-6 sm:p-10 md:p-12 shadow-2xl space-y-8">
+        <div class="space-y-3 text-center max-w-3xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-400 text-slate-950 font-black text-xs uppercase tracking-widest">
+            <span>🧭 Student Entry Gate</span>
+          </div>
+          <h1 class="font-display font-bold text-4xl sm:text-5xl md:text-6xl text-white tracking-tight leading-tight">
+            Have you started your project yet?
+          </h1>
+        </div>
+
+        <!-- TWO GIANT YELLOW & WHITE DECISION BUTTONS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 pt-2">
+          <!-- BIG YELLOW BUTTON: NO — START FROM THE BEGINNING -->
+          <button type="button" onclick="openOnboardingFlow()"
+            class="tactile-btn group p-7 sm:p-8 rounded-3xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 border-4 border-b-[10px] border-yellow-600 text-left flex flex-col justify-between gap-6 shadow-2xl cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="px-3.5 py-1 rounded-xl bg-slate-950 text-yellow-400 font-black text-xs uppercase tracking-wider">
+                New Designer
+              </span>
+              <span class="text-4xl sm:text-5xl">🏛️</span>
+            </div>
+            <div class="font-display font-bold text-3xl sm:text-4xl text-slate-950 leading-none">
+              NO — Start From the Beginning
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t-2 border-yellow-600/40 font-black text-sm uppercase tracking-wider text-slate-950">
+              <span>Take Quick Check &amp; Start</span>
+              <span class="text-xl group-hover:translate-x-1 transition-transform">➔</span>
+            </div>
+          </button>
+
+          <!-- BIG WHITE BUTTON: YES — PICK MY CURRENT DATA SHEET -->
+          <button type="button" onclick="triggerModuleLaunch('sheet-picker', 'Continue Project (Data Sheets 01–03)')"
+            class="tactile-btn group p-7 sm:p-8 rounded-3xl bg-white hover:bg-slate-50 text-slate-950 border-4 border-b-[10px] border-slate-300 text-left flex flex-col justify-between gap-6 shadow-2xl cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="px-3.5 py-1 rounded-xl bg-slate-950 text-white font-black text-xs uppercase tracking-wider">
+                Returning Designer
+              </span>
+              <span class="text-4xl sm:text-5xl">📂</span>
+            </div>
+            <div class="font-display font-bold text-3xl sm:text-4xl text-slate-950 leading-none">
+              YES — Continue My Project
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t-2 border-slate-200 font-black text-sm uppercase tracking-wider text-slate-950">
+              <span>Jump to My Data Sheet</span>
+              <span class="text-xl group-hover:translate-x-1 transition-transform">➔</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="max-w-6xl w-full mx-auto pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-400">
+      <span>Public Space Design • Onboarding &amp; Readiness Gate</span>
+      <span>Save Every Data Sheet PNG to Google Drive</span>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       VIEW 2: STREAMLINED READINESS QUIZ + GOOGLE DRIVE SAVE GUIDE
+  ====================================================================== -->
+  <div id="view-onboarding" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-md border-b-2 border-slate-800 px-4 sm:px-6 py-3">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="showGate()"
+          class="tactile-btn px-4 py-2 rounded-xl bg-white text-slate-950 border-2 border-b-4 border-slate-300 font-extrabold text-xs sm:text-sm cursor-pointer">
+          ← Back
+        </button>
+
+        <div id="quiz-score-badge" class="px-3.5 py-1.5 rounded-xl bg-yellow-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider">
+          0 / 3 Verified
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 md:p-8 space-y-6 view-animate">
+
+      <!-- =================================================================
+           PART 1: 3-QUESTION READINESS GATE QUIZ
+      ================================================================== -->
+      <section class="rounded-3xl bg-slate-950 border-4 border-slate-800 p-6 sm:p-8 shadow-2xl space-y-5">
+        <div class="border-b-2 border-slate-800 pb-3">
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">
+            3-Question Check (3 / 3 to Unlock)
+          </h2>
+        </div>
+
+        <!-- Question 1 -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 border-2 border-slate-800 space-y-3">
+          <div class="font-display font-bold text-lg sm:text-xl text-white">
+            1. What should you do with each PNG Data Sheet you export?
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <button type="button" id="q1-a" onclick="selectQuizAnswer('q1', 'a')"
+              class="tactile-btn w-full p-4 rounded-2xl border-4 border-b-[6px] border-slate-300 bg-white hover:border-yellow-400 text-slate-950 font-bold text-left text-sm sm:text-base cursor-pointer">
+              A) Delete it when class ends
+            </button>
+            <button type="button" id="q1-b" onclick="selectQuizAnswer('q1', 'b')"
+              class="tactile-btn w-full p-4 rounded-2xl border-4 border-b-[6px] border-slate-300 bg-white hover:border-yellow-400 text-slate-950 font-bold text-left text-sm sm:text-base cursor-pointer">
+              B) Upload and save it in Google Drive
+            </button>
+            <button type="button" id="q1-c" onclick="selectQuizAnswer('q1', 'c')"
+              class="tactile-btn w-full p-4 rounded-2xl border-4 border-b-[6px] border-slate-300 bg-white hover:border-yellow-400 text-slate-950 font-bold text-left text-sm sm:text-base cursor-pointer">
+              C) Leave it unsaved and close the tab
+            </button>
+          </div>
+          <div id="q1-feedback" class="hidden"></div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 border-2 border-slate-800 space-y-3">
+          <div class="font-display font-bold text-lg sm:text-xl text-white">
+            2. Which items are essential infrastructure for big crowds?
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <button type="button" id="q2-a" onclick="selectQuizAnswer('q2', 'a')"
+              class="tactile-btn w-full p-4 rounded-2xl border-4 border-b-[6px] border-slate-300 bg-white hover:border-yellow-400 text-slate-950 font-bold text-left text-sm sm:text-base cursor-pointer">
+              A) Roller coasters and souvenir T-shirts
+            </button>
+            <button type="button" id="q2-b" onclick="selectQuizAnswer('q2', 'b')"
+              class="tactile-btn w-full p-4 rounded-2xl border-4 border-b-[6px] border-slate-300 bg-white hover:border-yellow-400 text-slate-950 font-bold text-left text-sm sm:text-base cursor-pointer">
+              B) Brand slogans and logo colors
+            </button>
+            <button type="button" id="q2-c" onclick="selectQuizAnswer('q2', 'c')"
+              class="tactile-btn w-full p-4 rounded-2xl border-4 border-b-[6px] border-slate-300 bg-white hover:border-yellow-400 text-slate-950 font-bold text-left text-sm sm:text-base cursor-pointer">
+              C) Bathrooms, parking lots, and medical stations
+            </button>
+          </div>
+          <div id="q2-feedback" class="hidden"></div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 border-2 border-slate-800 space-y-3">
+          <div class="font-display font-bold text-lg sm:text-xl text-white">
+            3. What makes a real-world public space successful?
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <button type="button" id="q3-a" onclick="selectQuizAnswer('q3', 'a')"
+              class="tactile-btn w-full p-4 rounded-2xl border-4 border-b-[6px] border-slate-300 bg-white hover:border-yellow-400 text-slate-950 font-bold text-left text-sm sm:text-base cursor-pointer">
+              A) Activities, food/merch, infrastructure, and clear walking paths
+            </button>
+            <button type="button" id="q3-b" onclick="selectQuizAnswer('q3', 'b')"
+              class="tactile-btn w-full p-4 rounded-2xl border-4 border-b-[6px] border-slate-300 bg-white hover:border-yellow-400 text-slate-950 font-bold text-left text-sm sm:text-base cursor-pointer">
+              B) Locking the gates so only private members can enter
+            </button>
+            <button type="button" id="q3-c" onclick="selectQuizAnswer('q3', 'c')"
+              class="tactile-btn w-full p-4 rounded-2xl border-4 border-b-[6px] border-slate-300 bg-white hover:border-yellow-400 text-slate-950 font-bold text-left text-sm sm:text-base cursor-pointer">
+              C) Focusing only on rides while skipping paths and restrooms
+            </button>
+          </div>
+          <div id="q3-feedback" class="hidden"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           PART 2: HOW TO SAVE YOUR DATA SHEET PNG TO GOOGLE DRIVE
+      ================================================================== -->
+      <section class="rounded-3xl bg-slate-950 border-4 border-slate-800 p-6 sm:p-8 shadow-2xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">
+            How to Save Your Data Sheet PNG to Google Drive
+          </h2>
+          <span class="px-3 py-1 rounded-xl bg-yellow-400 text-slate-950 font-black text-xs uppercase tracking-wider">
+            Save Every PNG
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          <!-- Block 1: Download PNG -->
+          <div class="p-5 rounded-3xl bg-yellow-400 text-slate-950 border-4 border-b-[8px] border-yellow-600 flex flex-col justify-between gap-3 shadow-xl">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-xl bg-slate-950 text-yellow-400 font-black text-xs uppercase">1. Download</span>
+              <svg viewBox="0 0 36 36" class="w-10 h-10" aria-hidden="true">
+                <rect x="4" y="4" width="28" height="28" rx="8" fill="#0F172A" />
+                <path d="M18 9v12m0 0l-5-5m5 5l5-5M10 25h16" stroke="#FACC15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              </svg>
+            </div>
+            <div class="font-display font-bold text-2xl sm:text-3xl leading-none">
+              Click Export PNG
+            </div>
+            <p class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">
+              Saves your Data Sheet straight to your Chromebook <strong>Downloads</strong> folder.
+            </p>
+          </div>
+
+          <!-- Block 2: Open Google Drive -->
+          <div class="p-5 rounded-3xl bg-white text-slate-950 border-4 border-b-[8px] border-slate-300 flex flex-col justify-between gap-3 shadow-xl">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-xl bg-slate-950 text-white font-black text-xs uppercase">2. Open Drive</span>
+              <svg viewBox="0 0 48 42" class="w-11 h-10" aria-hidden="true">
+                <polygon points="16,2 32,2 46,26 30,26" fill="#FFBA00" />
+                <polygon points="16,2 30,26 16,26 2,26" fill="#00AC47" />
+                <polygon points="2,26 16,26 9,39" fill="#0066DA" />
+                <polygon points="9,39 39,39 46,26 16,26" fill="#2684FC" />
+                <polygon points="39,39 46,26 32,26" fill="#EA4335" />
+              </svg>
+            </div>
+            <div class="font-display font-bold text-2xl sm:text-3xl leading-none">
+              Go to Google Drive
+            </div>
+            <p class="text-xs sm:text-sm font-extrabold text-slate-700 leading-snug">
+              Open <strong>drive.google.com</strong> and click <strong>+ New → File upload</strong>.
+            </p>
+          </div>
+
+          <!-- Block 3: Upload PNG to Drive -->
+          <div class="p-5 rounded-3xl bg-yellow-400 text-slate-950 border-4 border-b-[8px] border-yellow-600 flex flex-col justify-between gap-3 shadow-xl">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-xl bg-slate-950 text-yellow-400 font-black text-xs uppercase">3. Save File</span>
+              <svg viewBox="0 0 36 36" class="w-10 h-10" aria-hidden="true">
+                <rect x="4" y="4" width="28" height="28" rx="8" fill="#0F172A" />
+                <path d="M18 24V12m0 0l-5 5m5-5l5 5M10 26h16" stroke="#34D399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              </svg>
+            </div>
+            <div class="font-display font-bold text-2xl sm:text-3xl leading-none">
+              Upload Your PNG
+            </div>
+            <p class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">
+              Select your PNG in <strong>Downloads</strong> so your Data Sheet is safely stored in Drive.
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button type="button" id="btn-unlock-module" onclick="handleUnlockSubmit()"
+            class="tactile-btn w-full px-8 py-4 rounded-2xl bg-slate-800 text-slate-400 border-4 border-b-[6px] border-slate-700 font-display font-bold text-lg sm:text-xl cursor-pointer">
+            🔒 ANSWER ALL 3 QUESTIONS (0/3) TO UNLOCK
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODULE HANDOFF CONFIRMATION BANNER (STANDALONE DEMO READY STATE)
+  ====================================================================== -->
+  <div id="handoff-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-lg w-full rounded-3xl bg-slate-900 border-4 border-yellow-400 p-6 sm:p-8 shadow-2xl space-y-5 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-400 text-slate-950 font-display font-bold text-3xl flex items-center justify-center mx-auto shadow-lg">
+        ✓
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-xs font-black uppercase tracking-widest text-yellow-400">Onboarding Module Handoff Event</div>
+        <h3 id="handoff-title" class="font-display font-bold text-2xl sm:text-3xl text-white">
+          Unlocked: Data Sheet 01 — Buildy
+        </h3>
+        <p id="handoff-desc" class="text-sm text-slate-300 font-semibold leading-relaxed">
+          The student has cleared the Readiness Gate and is ready to launch the next standalone module.
+        </p>
+      </div>
+      <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-300">
+        window.dispatchEvent(new CustomEvent('psd:launch-module', { detail: '<span id="handoff-slug">sheet-01</span>' }))
+      </div>
+      <div class="flex flex-wrap justify-center gap-3 pt-1">
+        <button type="button" onclick="closeHandoffModal()"
+          class="tactile-btn px-6 py-3 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 border-4 border-b-[6px] border-yellow-600 font-display font-bold text-base cursor-pointer">
+          Continue Testing Onboarding
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Notification Toast -->
+  <div id="onboard-toast"
+    class="pointer-events-none fixed bottom-5 right-5 z-50 opacity-0 translate-y-3 transition-all duration-200 px-4 py-3 rounded-2xl bg-slate-950 border-2 border-yellow-400 text-white font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2.5">
+    <span id="onboard-toast-dot" class="w-3 h-3 rounded-full bg-yellow-400 shrink-0"></span>
+    <span id="onboard-toast-text">Ready</span>
+  </div>
+
+  <!-- =====================================================================
+       STANDALONE ONBOARDING CONTROLLER SCRIPT
+  ====================================================================== -->
+  <script>
+    (function () {
+      const state = {
+        answers: { q1: null, q2: null, q3: null },
+        unlocked: false
+      };
+
+      const ANSWER_KEY = {
+        q1: {
+          correct: 'b',
+          hint: 'Upload and save each exported PNG Data Sheet in Google Drive!'
+        },
+        q2: {
+          correct: 'c',
+          hint: 'Bathrooms, parking lots, and medical stations keep big crowds safe.'
+        },
+        q3: {
+          correct: 'a',
+          hint: 'Great public spaces combine activities, food/merch, infrastructure, and clear walking paths.'
+        }
+      };
+
+      function showToast(message, tone) {
+        const toast = document.getElementById('onboard-toast');
+        const text = document.getElementById('onboard-toast-text');
+        const dot = document.getElementById('onboard-toast-dot');
+        if (!toast || !text || !dot) return;
+
+        text.textContent = message;
+        dot.style.backgroundColor =
+          tone === 'warn' ? '#fb7185' : tone === 'ok' ? '#34d399' : '#facc15';
+
+        toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(window._onboardToastTimer);
+        window._onboardToastTimer = setTimeout(function () {
+          toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 3200);
+      }
+
+      function hideAllViews() {
+        document.getElementById('view-gate').classList.add('hidden');
+        document.getElementById('view-onboarding').classList.add('hidden');
+      }
+
+      function showGate() {
+        hideAllViews();
+        document.getElementById('view-gate').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openOnboardingFlow() {
+        hideAllViews();
+        document.getElementById('view-onboarding').classList.remove('hidden');
+        renderQuizState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function selectQuizAnswer(qKey, option) {
+        state.answers[qKey] = option;
+        renderQuizState();
+      }
+
+      function renderQuizState() {
+        let verifiedCount = 0;
+
+        ['q1', 'q2', 'q3'].forEach(function (qKey) {
+          const selected = state.answers[qKey];
+          const spec = ANSWER_KEY[qKey];
+          const isCorrect = selected === spec.correct;
+          if (isCorrect) verifiedCount++;
+
+          ['a', 'b', 'c'].forEach(function (opt) {
+            const btn = document.getElementById(qKey + '-' + opt);
+            if (!btn) return;
+            const isPicked = selected === opt;
+            if (isPicked && isCorrect) {
+              btn.className =
+                'tactile-btn w-full p-4 rounded-2xl border-4 border-b-[6px] border-emerald-700 bg-emerald-400 text-slate-950 font-bold text-left text-sm sm:text-base cursor-pointer';
+            } else if (isPicked && !isCorrect) {
+              btn.className =
+                'tactile-btn w-full p-4 rounded-2xl border-4 border-b-[6px] border-rose-800 bg-rose-500 text-white font-bold text-left text-sm sm:text-base cursor-pointer';
+            } else {
+              btn.className =
+                'tactile-btn w-full p-4 rounded-2xl border-4 border-b-[6px] border-slate-300 bg-white hover:border-yellow-400 text-slate-950 font-bold text-left text-sm sm:text-base cursor-pointer';
+            }
+          });
+
+          const feedbackEl = document.getElementById(qKey + '-feedback');
+          if (feedbackEl) {
+            if (!selected) {
+              feedbackEl.classList.add('hidden');
+            } else if (isCorrect) {
+              feedbackEl.className =
+                'mt-2 px-3.5 py-2 rounded-xl bg-emerald-950/90 border-2 border-emerald-400 text-emerald-200 text-xs sm:text-sm font-extrabold';
+              feedbackEl.textContent = '✓ Correct! Locked in.';
+              feedbackEl.classList.remove('hidden');
+            } else {
+              feedbackEl.className =
+                'mt-2 px-3.5 py-2 rounded-xl bg-rose-950/90 border-2 border-rose-400 text-rose-200 text-xs sm:text-sm font-extrabold';
+              feedbackEl.textContent = '✕ Not quite — ' + spec.hint;
+              feedbackEl.classList.remove('hidden');
+            }
+          }
+        });
+
+        state.unlocked = verifiedCount === 3;
+
+        const scoreBadge = document.getElementById('quiz-score-badge');
+        if (scoreBadge) {
+          scoreBadge.textContent = verifiedCount + ' / 3 Verified';
+          scoreBadge.className = state.unlocked
+            ? 'px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider'
+            : 'px-3.5 py-1.5 rounded-xl bg-yellow-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider';
+        }
+
+        const unlockBtn = document.getElementById('btn-unlock-module');
+        if (unlockBtn) {
+          if (state.unlocked) {
+            unlockBtn.className =
+              'tactile-btn w-full px-8 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 border-4 border-b-[6px] border-yellow-600 font-display font-bold text-xl sm:text-2xl shadow-xl cursor-pointer';
+            unlockBtn.innerHTML = '🚀 UNLOCKED — LAUNCH DATA SHEET 01: BUILDY ➔';
+          } else {
+            unlockBtn.className =
+              'tactile-btn w-full px-8 py-4 rounded-2xl bg-slate-800 text-slate-400 border-4 border-b-[6px] border-slate-700 font-display font-bold text-lg sm:text-xl cursor-pointer';
+            unlockBtn.innerHTML = '🔒 ANSWER ALL 3 QUESTIONS (' + verifiedCount + '/3) TO UNLOCK';
+          }
+        }
+      }
+
+      function handleUnlockSubmit() {
+        if (!state.unlocked) {
+          showToast('Answer all 3 questions accurately (3/3) to unlock Data Sheet 01!', 'warn');
+          return;
+        }
+        showToast('Readiness Gate Passed! Launching Data Sheet 01: Buildy.', 'ok');
+        triggerModuleLaunch('sheet-01', 'Unlocked: Data Sheet 01 — Buildy');
+      }
+
+      function triggerModuleLaunch(slug, titleText) {
+        const modal = document.getElementById('handoff-modal');
+        const titleEl = document.getElementById('handoff-title');
+        const descEl = document.getElementById('handoff-desc');
+        const slugEl = document.getElementById('handoff-slug');
+
+        if (titleEl) titleEl.textContent = titleText || 'Module Ready';
+        if (slugEl) slugEl.textContent = slug;
+        if (descEl) {
+          descEl.textContent =
+            slug === 'sheet-picker'
+              ? 'Returning designer verified. Ready to jump directly to Data Sheets 01, 02, or 03.'
+              : 'The student has cleared the Readiness Gate and is ready to launch the next standalone module.';
+        }
+
+        window.dispatchEvent(new CustomEvent('psd:launch-module', { detail: slug }));
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      function closeHandoffModal() {
+        const modal = document.getElementById('handoff-modal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      window.showGate = showGate;
+      window.openOnboardingFlow = openOnboardingFlow;
+      window.selectQuizAnswer = selectQuizAnswer;
+      window.handleUnlockSubmit = handleUnlockSubmit;
+      window.triggerModuleLaunch = triggerModuleLaunch;
+      window.closeHandoffModal = closeHandoffModal;
+    })();
+  </script>
+</body>
+</html>
