@@ -138,7 +138,7 @@
     .pane.active { display: flex; flex-direction: column; }
     .module-frame { width: 100%; height: calc(100vh - 60px); border: 0; background: #0f172a; }
 
-    /* Status / Error Banner inside Pane if a module file is missing */
+    /* Missing File Notice */
     .frame-alert {
       display: none; padding: 14px 20px; background: #450a0a; border-bottom: 1px solid #991b1b;
       color: #fecaca; font-size: 13px; align-items: center; justify-content: space-between; gap: 12px;
@@ -205,13 +205,13 @@
   </section>
 
   <!-- ===================================================================
-       STAGE 2: ONBOARDING MODULE
+       STAGE 2: ONBOARDING MODULE (modules/onboarding app.html)
        =================================================================== -->
   <section id="stage-onboarding" class="stage">
     <div class="topbar">
       <div style="display:flex; align-items:center; gap:10px;">
         <button class="btn-sm" onclick="showStage('stage-gate')">← Entry Gate</button>
-        <span class="mono" style="font-size:12px; color:var(--accent-yellow);">ONBOARDING</span>
+        <span class="mono" style="font-size:12px; color:var(--accent-yellow);">modules/onboarding app.html</span>
       </div>
       <button class="btn-yellow-sm" onclick="openSheet('sheet-01')">Ready? Enter Data Sheet 01 ➔</button>
     </div>
@@ -322,7 +322,7 @@
       <span id="status-pill" class="mono" style="font-size:11px; color:var(--text-muted);">READY</span>
     </header>
 
-    <!-- Pane 01: Buildy -->
+    <!-- Pane 01: Buildy (modules/buildy app.html) -->
     <div id="pane-sheet-01" class="pane">
       <div id="alert-sheet-01" class="frame-alert"><span id="alert-sheet-01-msg"></span></div>
       <iframe id="frame-sheet-01" class="module-frame" title="Buildy"></iframe>
@@ -374,25 +374,25 @@
       </div>
     </div>
 
-    <!-- Pane 03: Footprint -->
+    <!-- Pane 03: Footprint (modules/footprint app.html) -->
     <div id="pane-sheet-03" class="pane">
       <div id="alert-sheet-03" class="frame-alert"><span id="alert-sheet-03-msg"></span></div>
       <iframe id="frame-sheet-03" class="module-frame" title="Satellite Footprint"></iframe>
     </div>
 
-    <!-- Pane 04: Map Drawing Guide -->
+    <!-- Pane 04: Map Drawing Guide (modules/mapdraw guide app.html) -->
     <div id="pane-sheet-04" class="pane">
       <div id="alert-sheet-04" class="frame-alert"><span id="alert-sheet-04-msg"></span></div>
       <iframe id="frame-sheet-04" class="module-frame" title="Map Drawing Guide"></iframe>
     </div>
 
-    <!-- Pane 05: Construction -->
+    <!-- Pane 05: Construction (upload modules/construction app.html when ready) -->
     <div id="pane-sheet-05" class="pane">
       <div id="alert-sheet-05" class="frame-alert"><span id="alert-sheet-05-msg"></span></div>
       <iframe id="frame-sheet-05" class="module-frame" title="Construction Studio"></iframe>
     </div>
 
-    <!-- Pane 06: Hiring -->
+    <!-- Pane 06: Hiring (modules/hiring app.html) -->
     <div id="pane-sheet-06" class="pane">
       <div id="alert-sheet-06" class="frame-alert"><span id="alert-sheet-06-msg"></span></div>
       <iframe id="frame-sheet-06" class="module-frame" title="Hiring & Staffing Studio"></iframe>
@@ -400,14 +400,14 @@
   </section>
 
   <script>
-    // Candidate paths checked automatically so modules load whether inside modules/ or root
+    // Exact filenames matching your GitHub modules/ folder screenshot
     const MODULE_CANDIDATES = {
-      onboarding: ['modules/onboardingpsd.html', 'onboardingpsd.html', 'modules/onboarding.html', 'onboarding.html'],
-      'sheet-01': ['modules/buildy.html', 'buildy.html', 'modules/buildy_public_space_designer.html'],
-      'sheet-03': ['modules/footprint.html', 'footprint.html', 'modules/satellite_footprint_studio.html'],
-      'sheet-04': ['modules/mapdrawguide.html', 'mapdrawguide.html', 'modules/mapdrawingguide.html'],
-      'sheet-05': ['modules/construction.html', 'construction.html', 'modules/build_budget.html'],
-      'sheet-06': ['modules/hiring.html', 'hiring.html', 'modules/staffing.html']
+      onboarding: ['modules/onboarding app.html', 'modules/onboarding.html'],
+      'sheet-01': ['modules/buildy app.html', 'modules/buildy.html'],
+      'sheet-03': ['modules/footprint app.html', 'modules/footprint.html'],
+      'sheet-04': ['modules/mapdraw guide app.html', 'modules/mapdrawguide.html'],
+      'sheet-05': ['modules/construction app.html', 'modules/construction.html'],
+      'sheet-06': ['modules/hiring app.html', 'modules/hiring.html']
     };
 
     const resolvedPaths = {};
@@ -418,7 +418,6 @@
       if (el) el.classList.add('active');
     }
 
-    // Finds the first existing HTML file in GitHub Pages and loads it cleanly
     async function loadModuleIntoFrame(key, frameId, alertId) {
       const frame = document.getElementById(frameId);
       const alertBox = document.getElementById(alertId);
@@ -431,31 +430,30 @@
       }
 
       const candidates = MODULE_CANDIDATES[key] || [];
-      if (statusPill) statusPill.textContent = 'LOCATING...';
+      if (statusPill) statusPill.textContent = 'LOADING...';
 
-      for (const path of candidates) {
+      for (const rawPath of candidates) {
+        const encodedPath = encodeURI(rawPath);
         try {
-          const res = await fetch(path, { method: 'HEAD', cache: 'no-cache' });
+          const res = await fetch(encodedPath, { method: 'HEAD', cache: 'no-cache' });
           if (res.ok) {
-            resolvedPaths[key] = path;
-            frame.src = path;
+            resolvedPaths[key] = rawPath;
+            frame.src = encodedPath;
             if (alertBox) alertBox.classList.remove('visible');
-            if (statusPill) statusPill.textContent = path;
+            if (statusPill) statusPill.textContent = rawPath;
             return;
           }
         } catch (e) {
-          // Try next candidate path
+          // Try next candidate
         }
       }
 
-      // Fallback: load primary path directly and show helpful filename notice
-      frame.src = candidates[0];
-      resolvedPaths[key] = candidates[0];
+      // If file has not been uploaded yet (e.g., Construction), display clear banner
       if (alertBox && alertMsg) {
-        alertMsg.textContent = 'Could not auto-detect file at ' + candidates.join(' or ') + ' — verify the exact filename in your GitHub modules/ folder.';
+        alertMsg.textContent = 'File not found in GitHub yet: upload "' + candidates[0] + '" into your modules/ folder to enable this tab.';
         alertBox.classList.add('visible');
       }
-      if (statusPill) statusPill.textContent = 'CHECK FILENAME';
+      if (statusPill) statusPill.textContent = 'MISSING FILE';
     }
 
     function openOnboarding() {
@@ -483,7 +481,6 @@
       loadModuleIntoFrame(sheetId, 'frame-' + sheetId, 'alert-' + sheetId);
     }
 
-    // Listen for navigation messages sent from inside module iframes
     window.addEventListener('message', (event) => {
       const data = event.data;
       if (!data || typeof data !== 'object') return;
