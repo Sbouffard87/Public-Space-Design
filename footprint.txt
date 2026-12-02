@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Satellite Footprint Studio — Data Sheet 03</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090d16;
+      color: #f8fafc;
+    }
+
+    /* Leaflet map fill */
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #0b1120;
+    }
+
+    /* Crosshair cursor when drawing zones or roads */
+    .drawing-cursor,
+    .drawing-cursor .leaflet-grab,
+    .drawing-cursor .leaflet-interactive {
+      cursor: crosshair !important;
+    }
+
+    /* Large vertical sidebar buttons with unmistakable active state */
+    .side-tool-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 2px solid #1e293b;
+      background: #111827;
+      color: #cbd5e1;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .side-tool-btn:hover {
+      background: #1e293b;
+      border-color: #475569;
+      color: #ffffff;
+    }
+
+    .side-tool-btn .active-pill {
+      display: none;
+    }
+
+    .side-tool-btn.is-active {
+      transform: translateX(6px) scale(1.02);
+      color: #ffffff;
+      border-width: 3px;
+      border-color: #ffffff;
+      z-index: 10;
+    }
+
+    .side-tool-btn.is-active .active-pill {
+      display: inline-flex;
+    }
+
+    .side-tool-btn.is-active .tool-sub {
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    /* Tool-specific vibrant active themes */
+    .side-tool-btn[data-tool="move"].is-active {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.4), 0 12px 24px rgba(2, 132, 199, 0.45);
+    }
+
+    .side-tool-btn[data-tool="parking"].is-active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.42), 0 12px 24px rgba(37, 99, 235, 0.5);
+    }
+
+    .side-tool-btn[data-tool="building"].is-active {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.42), 0 12px 24px rgba(225, 29, 72, 0.5);
+    }
+
+    .side-tool-btn[data-tool="service"].is-active {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.42), 0 12px 24px rgba(217, 119, 6, 0.5);
+    }
+
+    .side-tool-btn[data-tool="mainroad"].is-active {
+      background: linear-gradient(135deg, #059669, #047857);
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.42), 0 12px 24px rgba(5, 150, 105, 0.5);
+    }
+
+    /* On-map anchored zone badges */
+    .footprint-map-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+      white-space: nowrap;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    .badge-parking { background: #1d4ed8; }
+    .badge-building { background: #be123c; }
+    .badge-service { background: #b45309; }
+    .badge-mainroad { background: #047857; }
+
+    /* Move Leaflet zoom control to top-right so left sidebar stays clean */
+    .leaflet-top.leaflet-left {
+      left: auto;
+      right: 16px;
+      top: 16px;
+    }
+
+    .leaflet-control-zoom a {
+      background: rgba(15, 23, 42, 0.92) !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+      width: 38px !important;
+      height: 38px !important;
+      line-height: 36px !important;
+      font-size: 18px !important;
+      font-weight: 800 !important;
+    }
+
+    .leaflet-control-zoom a:hover {
+      background: #1e293b !important;
+    }
+
+    .leaflet-control-attribution {
+      background: rgba(15, 23, 42, 0.8) !important;
+      color: #94a3b8 !important;
+      font-size: 10px !important;
+    }
+    .leaflet-control-attribution a {
+      color: #38bdf8 !important;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none">
+
+  <!-- TOP STUDIO HEADER BAR -->
+  <header class="z-30 bg-slate-950 border-b border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+    <!-- Left Title + Preset Chips -->
+    <div class="flex items-center gap-3 flex-wrap">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 font-black text-base">
+          03
+        </div>
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-sky-400">Data Sheet 03 • Slide 03</div>
+          <h1 class="text-base sm:text-lg font-black text-white leading-tight">Satellite Footprint Studio</h1>
+        </div>
+      </div>
+
+      <!-- Quick Landmark Presets -->
+      <div class="hidden xl:flex items-center gap-1.5 pl-2 border-l border-slate-800">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Presets:</span>
+        <button type="button" onclick="flyToPreset('Canobie Lake Park, Salem NH', 42.7946, -71.2478, 17)"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+          Canobie
+        </button>
+        <button type="button" onclick="flyToPreset('Mel\'s Funway Park, Litchfield NH', 42.8136, -71.4418, 17)"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+          Mel's Funway
+        </button>
+        <button type="button" onclick="flyToPreset('Central Park, New York NY', 40.7812, -73.9665, 16)"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+          Central Park
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Location Search Form -->
+    <form onsubmit="handleLocationSearch(event)" class="flex items-center gap-2 flex-1 max-w-xl min-w-[230px]">
+      <div class="relative flex-1">
+        <input id="location-search-input" type="text" value="Canobie Lake Park, Salem NH"
+          placeholder="Search Slide 02 market analysis place or address..."
+          class="w-full pl-3.5 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-sky-400 text-sm font-semibold text-white placeholder-slate-400 outline-none" />
+      </div>
+      <button type="submit" id="btn-search-go"
+        class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition shrink-0 cursor-pointer">
+        Fly To
+      </button>
+      <button type="button" onclick="openInGoogleEarth()"
+        title="Open current view in Google Earth Web"
+        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-sm transition shrink-0 cursor-pointer">
+        Earth ↗
+      </button>
+    </form>
+
+    <!-- Right Export Slide 03 PNG Button -->
+    <div class="flex items-center gap-2">
+      <button type="button" id="btn-export-png" onclick="exportSlide03PNG()"
+        class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-950/50 transition flex items-center gap-2 cursor-pointer">
+        <span>📸 Export Slide 03 PNG</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE: LEFT VERTICAL TOOL SIDEBAR + SATELLITE MAP -->
+  <div class="flex-1 flex min-h-0 overflow-hidden relative">
+
+    <!-- LEFT VERTICAL SIDEBAR (EXTRA-LARGE TOOL BUTTONS + UNMISTAKABLE ACTIVE STATE) -->
+    <aside aria-label="Footprint Drawing Tools"
+      class="z-20 w-72 sm:w-80 bg-slate-950/95 border-r-2 border-slate-800 p-3.5 flex flex-col justify-between gap-3 overflow-y-auto shrink-0">
+
+      <div class="space-y-2.5">
+        <!-- Active Tool Status Header -->
+        <div class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+          <span class="text-[11px] font-black uppercase tracking-wider text-slate-400">Active Tool</span>
+          <span id="sidebar-active-badge" class="px-2.5 py-0.5 rounded-full bg-sky-500 text-slate-950 font-black text-xs uppercase tracking-wide">
+            ✋ Move Map
+          </span>
+        </div>
+
+        <!-- 5 Large Vertical Tool Buttons -->
+        <div class="space-y-2.5">
+          <!-- 1. MOVE MAP -->
+          <button type="button" id="tool-btn-move" data-tool="move" onclick="setTool('move')" class="side-tool-btn is-active">
+            <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-2xl shrink-0">
+              ✋
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-black text-base tracking-tight">Move Map</span>
+                <span class="active-pill px-2 py-0.5 rounded-full bg-white text-slate-950 font-black text-[10px] uppercase tracking-wider">
+                  ✓ Active
+                </span>
+              </div>
+              <div class="tool-sub text-xs font-medium text-slate-400 mt-0.5">Pan &amp; zoom satellite view</div>
+            </div>
+          </button>
+
+          <!-- 2. PARKING (BLUE BOX) -->
+          <button type="button" id="tool-btn-parking" data-tool="parking" onclick="setTool('parking')" class="side-tool-btn">
+            <div class="w-12 h-12 rounded-xl bg-blue-500/25 border border-blue-400/40 flex items-center justify-center text-2xl shrink-0">
+              🅿️
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-black text-base tracking-tight">Parking</span>
+                <span class="active-pill px-2 py-0.5 rounded-full bg-white text-blue-950 font-black text-[10px] uppercase tracking-wider">
+                  ✓ Active
+                </span>
+              </div>
+              <div class="tool-sub text-xs font-medium text-slate-400 mt-0.5">Click &amp; drag blue lot box</div>
+            </div>
+          </button>
+
+          <!-- 3. BUILDING (ROSE BOX) -->
+          <button type="button" id="tool-btn-building" data-tool="building" onclick="setTool('building')" class="side-tool-btn">
+            <div class="w-12 h-12 rounded-xl bg-rose-500/25 border border-rose-400/40 flex items-center justify-center text-2xl shrink-0">
+              🏛️
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-black text-base tracking-tight">Building</span>
+                <span class="active-pill px-2 py-0.5 rounded-full bg-white text-rose-950 font-black text-[10px] uppercase tracking-wider">
+                  ✓ Active
+                </span>
+              </div>
+              <div class="tool-sub text-xs font-medium text-slate-400 mt-0.5">Click &amp; drag rose structure</div>
+            </div>
+          </button>
+
+          <!-- 4. SERVICE ROAD (DASHED AMBER LINE) -->
+          <button type="button" id="tool-btn-service" data-tool="service" onclick="setTool('service')" class="side-tool-btn">
+            <div class="w-12 h-12 rounded-xl bg-amber-500/25 border border-amber-400/40 flex items-center justify-center text-2xl shrink-0">
+              🚚
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-black text-base tracking-tight">Service</span>
+                <span class="active-pill px-2 py-0.5 rounded-full bg-white text-amber-950 font-black text-[10px] uppercase tracking-wider">
+                  ✓ Active
+                </span>
+              </div>
+              <div class="tool-sub text-xs font-medium text-slate-400 mt-0.5">Click points • dbl-click end</div>
+            </div>
+          </button>
+
+          <!-- 5. MAIN ROAD (GREEN LINE) -->
+          <button type="button" id="tool-btn-mainroad" data-tool="mainroad" onclick="setTool('mainroad')" class="side-tool-btn">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-center text-2xl shrink-0">
+              🛣️
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-black text-base tracking-tight">Main Road</span>
+                <span class="active-pill px-2 py-0.5 rounded-full bg-white text-emerald-950 font-black text-[10px] uppercase tracking-wider">
+                  ✓ Active
+                </span>
+              </div>
+              <div class="tool-sub text-xs font-medium text-slate-400 mt-0.5">Click points • dbl-click end</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Finish Line Button (Appears while plotting Service or Main Road points) -->
+        <button type="button" id="btn-finish-line" onclick="finishActivePolyline()"
+          class="hidden w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer">
+          ✓ Finish Current Road Line
+        </button>
+      </div>
+
+      <!-- Bottom Sidebar History Actions: Undo Last & Clear All -->
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <button type="button" onclick="undoLastShape()"
+          class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          <span>↩️ Undo Last</span>
+        </button>
+        <button type="button" id="btn-clear-all" onclick="clearAllShapes()"
+          class="w-full py-3 px-4 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/70 text-rose-200 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          <span>🗑️ Clear All</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- SATELLITE MAP VIEWPORT + FLOATING OVERLAYS -->
+    <main class="flex-1 relative h-full min-w-0">
+      <div id="map"></div>
+
+      <!-- Top-Center Mode Instruction Banner -->
+      <div class="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20 max-w-md w-[90%]">
+        <div id="mode-banner"
+          class="px-4 py-2.5 rounded-2xl bg-slate-950/90 backdrop-blur-md border-2 border-sky-400/70 text-center shadow-xl">
+          <div id="mode-banner-title" class="text-xs font-black uppercase tracking-wider text-sky-400">
+            ✋ Move Map Mode
+          </div>
+          <div id="mode-banner-desc" class="text-xs font-medium text-slate-200 mt-0.5">
+            Drag to pan and scroll to zoom into your Slide 02 location.
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Live Architectural Legend Card -->
+      <div class="pointer-events-auto absolute bottom-5 left-5 z-20 w-64 rounded-2xl bg-slate-950/92 backdrop-blur-md border border-slate-700/90 p-3.5 shadow-2xl">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
+          <span class="text-[11px] font-black uppercase tracking-wider text-slate-300">Footprint Legend</span>
+          <span id="total-zones-pill" class="px-2 py-0.5 rounded-md bg-slate-800 text-sky-300 font-extrabold text-[11px]">
+            0 Zones
+          </span>
+        </div>
+
+        <div class="space-y-1.5 text-xs font-bold">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-slate-200">
+              <span class="w-3.5 h-3.5 rounded bg-blue-500/40 border-2 border-blue-400 inline-block"></span>
+              <span>Parking Lot</span>
+            </div>
+            <span id="count-parking" class="text-blue-300 font-black">0</span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-slate-200">
+              <span class="w-3.5 h-3.5 rounded bg-rose-500/40 border-2 border-rose-400 inline-block"></span>
+              <span>Main Building</span>
+            </div>
+            <span id="count-building" class="text-rose-300 font-black">0</span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-slate-200">
+              <span class="w-4 border-t-2 border-dashed border-amber-400 inline-block"></span>
+              <span>Service Access</span>
+            </div>
+            <span id="count-service" class="text-amber-300 font-black">0</span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-slate-200">
+              <span class="w-4 border-t-[3px] border-emerald-400 inline-block"></span>
+              <span>Main Road</span>
+            </div>
+            <span id="count-mainroad" class="text-emerald-300 font-black">0</span>
+          </div>
+        </div>
+
+        <div class="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span id="coords-readout">42.7946, -71.2478</span>
+          <span id="zoom-readout">Z17</span>
+        </div>
+      </div>
+
+      <!-- Toast Feedback Pill -->
+      <div id="toast-box"
+        class="pointer-events-none fixed bottom-6 right-6 z-50 opacity-0 translate-y-2 transition-all duration-200 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold text-xs shadow-2xl flex items-center gap-2">
+        <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+        <span id="toast-text">Ready</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GLOBAL APPLICATION STATE & TOOL CONFIGURATIONS
+    // =========================================================================
+    let map = null;
+    let toastTimer = null;
+
+    const state = {
+      activeTool: 'move',
+      locationName: 'Canobie Lake Park, Salem NH',
+      shapes: [],
+      isDrawingRect: false,
+      rectStartLatLng: null,
+      tempRectLayer: null,
+      activeLinePoints: [],
+      tempLineLayer: null,
+      tempLineMarkers: []
+    };
+
+    const TOOL_CONFIG = {
+      move: {
+        label: 'Move Map',
+        badgeText: '✋ Move Map',
+        bannerTitle: '✋ Move Map Mode',
+        bannerDesc: 'Drag to pan and scroll to zoom into your Slide 02 location.',
+        bannerBorder: 'rgba(56, 189, 248, 0.75)',
+        titleColor: '#38bdf8',
+        pillBg: '#0ea5e9',
+        pillColor: '#082f49'
+      },
+      parking: {
+        label: 'Parking',
+        badgeText: '🅿️ Parking',
+        bannerTitle: '🅿️ Parking Zone Tool',
+        bannerDesc: 'Click and drag on the satellite map to outline a parking lot.',
+        bannerBorder: 'rgba(96, 165, 250, 0.85)',
+        titleColor: '#60a5fa',
+        pillBg: '#2563eb',
+        pillColor: '#ffffff',
+        stroke: '#3b82f6',
+        fill: '#2563eb',
+        fillOpacity: 0.35,
+        badgeClass: 'badge-parking'
+      },
+      building: {
+        label: 'Building',
+        badgeText: '🏛️ Building',
+        bannerTitle: '🏛️ Building Footprint Tool',
+        bannerDesc: 'Click and drag on the satellite map to outline a structure.',
+        bannerBorder: 'rgba(251, 113, 133, 0.85)',
+        titleColor: '#fb7185',
+        pillBg: '#e11d48',
+        pillColor: '#ffffff',
+        stroke: '#f43f5e',
+        fill: '#e11d48',
+        fillOpacity: 0.38,
+        badgeClass: 'badge-building'
+      },
+      service: {
+        label: 'Service',
+        badgeText: '🚚 Service',
+        bannerTitle: '🚚 Service Access Road Tool',
+        bannerDesc: 'Click points along service/delivery lanes • Double-click or press Finish.',
+        bannerBorder: 'rgba(251, 191, 36, 0.85)',
+        titleColor: '#fbbf24',
+        pillBg: '#d97706',
+        pillColor: '#ffffff',
+        stroke: '#fbbf24',
+        weight: 6,
+        dashArray: '10, 8',
+        badgeClass: 'badge-service'
+      },
+      mainroad: {
+        label: 'Main Road',
+        badgeText: '🛣️ Main Road',
+        bannerTitle: '🛣️ Main Public Road Tool',
+        bannerDesc: 'Click points along the main road • Double-click or press Finish.',
+        bannerBorder: 'rgba(52, 211, 153, 0.85)',
+        titleColor: '#34d399',
+        pillBg: '#059669',
+        pillColor: '#ffffff',
+        stroke: '#10b981',
+        weight: 7,
+        dashArray: null,
+        badgeClass: 'badge-mainroad'
+      }
+    };
+
+    // =========================================================================
+    // LEAFLET BOOTSTRAP & MAP INITIALIZATION
+    // =========================================================================
+    function ensureLeafletAndStart() {
+      if (typeof L !== 'undefined') {
+        initMapAndHandlers();
+        return;
+      }
+      const fallbackScript = document.createElement('script');
+      fallbackScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
+      fallbackScript.onload = () => initMapAndHandlers();
+      fallbackScript.onerror = () => showToast('Unable to load map engine. Check internet connection.', '#fb7185');
+      document.head.appendChild(fallbackScript);
+    }
+
+    function initMapAndHandlers() {
+      if (map) return;
+
+      map = L.map('map', {
+        center: [42.7946, -71.2478],
+        zoom: 17,
+        zoomControl: true,
+        doubleClickZoom: false
+      });
+
+      // Esri World Imagery (Top-Down Satellite)
+      L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+          maxZoom: 20,
+          crossOrigin: true
+        }
+      ).addTo(map);
+
+      // Street & Place Reference Labels Overlay
+      L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 20,
+          opacity: 0.72,
+          crossOrigin: true
+        }
+      ).addTo(map);
+
+      map.on('moveend zoomend', updateCoordinateReadout);
+      map.on('mousedown', handleMapMouseDown);
+      map.on('mousemove', handleMapMouseMove);
+      map.on('mouseup', handleMapMouseUp);
+      map.on('click', handleMapClick);
+      map.on('dblclick', handleMapDblClick);
+
+      updateCoordinateReadout();
+      updateLegendCounts();
+      setTool('move');
+    }
+
+    // =========================================================================
+    // TOOL SELECTION & ACTIVE VISUAL STATE
+    // =========================================================================
+    function setTool(toolKey) {
+      if (!TOOL_CONFIG[toolKey]) return;
+
+      // Auto-commit any in-progress polyline when switching tools
+      if (state.activeLinePoints.length >= 2) {
+        finishActivePolyline();
+      } else {
+        cancelTempDrawings();
+      }
+
+      state.activeTool = toolKey;
+      const cfg = TOOL_CONFIG[toolKey];
+
+      // Update vertical sidebar buttons
+      document.querySelectorAll('.side-tool-btn').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-tool') === toolKey;
+        btn.classList.toggle('is-active', isMatch);
+        btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+      });
+
+      // Update sidebar top status pill
+      const sidebarBadge = document.getElementById('sidebar-active-badge');
+      if (sidebarBadge) {
+        sidebarBadge.textContent = cfg.badgeText;
+        sidebarBadge.style.backgroundColor = cfg.pillBg;
+        sidebarBadge.style.color = cfg.pillColor;
+      }
+
+      // Update top-center mode banner
+      const banner = document.getElementById('mode-banner');
+      const bannerTitle = document.getElementById('mode-banner-title');
+      const bannerDesc = document.getElementById('mode-banner-desc');
+      if (banner && bannerTitle && bannerDesc) {
+        banner.style.borderColor = cfg.bannerBorder;
+        bannerTitle.textContent = cfg.bannerTitle;
+        bannerTitle.style.color = cfg.titleColor;
+        bannerDesc.textContent = cfg.bannerDesc;
+      }
+
+      // Toggle map dragging & crosshair cursor
+      const mapEl = document.getElementById('map');
+      if (map) {
+        if (toolKey === 'move') {
+          map.dragging.enable();
+          mapEl.classList.remove('drawing-cursor');
+        } else {
+          map.dragging.disable();
+          mapEl.classList.add('drawing-cursor');
+        }
+      }
+    }
+
+    // =========================================================================
+    // ON-MAP DRAWING HANDLERS (BOXES FOR PARKING/BUILDING, LINES FOR ROADS)
+    // =========================================================================
+    function handleMapMouseDown(e) {
+      if (state.activeTool !== 'parking' && state.activeTool !== 'building') return;
+      state.isDrawingRect = true;
+      state.rectStartLatLng = e.latlng;
+      const cfg = TOOL_CONFIG[state.activeTool];
+
+      state.tempRectLayer = L.rectangle([e.latlng, e.latlng], {
+        color: cfg.stroke,
+        fillColor: cfg.fill,
+        fillOpacity: cfg.fillOpacity,
+        weight: 3
+      }).addTo(map);
+    }
+
+    function handleMapMouseMove(e) {
+      if (!state.isDrawingRect || !state.rectStartLatLng || !state.tempRectLayer) return;
+      state.tempRectLayer.setBounds(L.latLngBounds(state.rectStartLatLng, e.latlng));
+    }
+
+    function handleMapMouseUp(e) {
+      if (!state.isDrawingRect || !state.rectStartLatLng) return;
+      state.isDrawingRect = false;
+
+      const bounds = L.latLngBounds(state.rectStartLatLng, e.latlng);
+      const p1 = map.latLngToContainerPoint(bounds.getNorthWest());
+      const p2 = map.latLngToContainerPoint(bounds.getSouthEast());
+
+      if (state.tempRectLayer) {
+        map.removeLayer(state.tempRectLayer);
+        state.tempRectLayer = null;
+      }
+
+      // Require minimum drag size so accidental clicks don't drop tiny specks
+      if (Math.abs(p2.x - p1.x) < 10 || Math.abs(p2.y - p1.y) < 10) {
+        state.rectStartLatLng = null;
+        return;
+      }
+
+      addRectangleZone(state.activeTool, bounds);
+      state.rectStartLatLng = null;
+    }
+
+    function addRectangleZone(type, bounds) {
+      const cfg = TOOL_CONFIG[type];
+      const rect = L.rectangle(bounds, {
+        color: cfg.stroke,
+        fillColor: cfg.fill,
+        fillOpacity: cfg.fillOpacity,
+        weight: 3
+      }).addTo(map);
+
+      const center = bounds.getCenter();
+      const labelMarker = L.marker(center, {
+        interactive: false,
+        icon: L.divIcon({
+          className: '',
+          html: `<div class="footprint-map-badge ${cfg.badgeClass}">${cfg.label}</div>`,
+          iconSize: [0, 0]
+        })
+      }).addTo(map);
+
+      state.shapes.push({
+        type,
+        bounds,
+        layers: [rect, labelMarker]
+      });
+
+      updateLegendCounts();
+      showToast(`Added ${cfg.label} zone`, cfg.stroke);
+    }
+
+    function handleMapClick(e) {
+      if (state.activeTool !== 'service' && state.activeTool !== 'mainroad') return;
+      const cfg = TOOL_CONFIG[state.activeTool];
+      state.activeLinePoints.push(e.latlng);
+
+      const dot = L.circleMarker(e.latlng, {
+        radius: 5,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: cfg.stroke,
+        fillOpacity: 1
+      }).addTo(map);
+      state.tempLineMarkers.push(dot);
+
+      if (state.tempLineLayer) {
+        state.tempLineLayer.setLatLngs(state.activeLinePoints);
+      } else {
+        state.tempLineLayer = L.polyline(state.activeLinePoints, {
+          color: cfg.stroke,
+          weight: cfg.weight,
+          dashArray: cfg.dashArray
+        }).addTo(map);
+      }
+
+      const finishBtn = document.getElementById('btn-finish-line');
+      if (finishBtn && state.activeLinePoints.length >= 2) {
+        finishBtn.classList.remove('hidden');
+      }
+    }
+
+    function handleMapDblClick(e) {
+      if (state.activeTool === 'service' || state.activeTool === 'mainroad') {
+        L.DomEvent.stopPropagation(e);
+        if (state.activeLinePoints.length >= 2) {
+          finishActivePolyline();
+        }
+      }
+    }
+
+    function finishActivePolyline() {
+      if (state.activeLinePoints.length < 2) {
+        cancelTempDrawings();
+        return;
+      }
+
+      const type = state.activeTool === 'mainroad' ? 'mainroad' : 'service';
+      const cfg = TOOL_CONFIG[type];
+      const latlngs = [...state.activeLinePoints];
+
+      cancelTempDrawings();
+
+      const polyline = L.polyline(latlngs, {
+        color: cfg.stroke,
+        weight: cfg.weight,
+        dashArray: cfg.dashArray,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(map);
+
+      const midIdx = Math.floor(latlngs.length / 2);
+      const midLatLng = latlngs.length === 2
+        ? L.latLng((latlngs[0].lat + latlngs[1].lat) / 2, (latlngs[0].lng + latlngs[1].lng) / 2)
+        : latlngs[midIdx];
+
+      const labelMarker = L.marker(midLatLng, {
+        interactive: false,
+        icon: L.divIcon({
+          className: '',
+          html: `<div class="footprint-map-badge ${cfg.badgeClass}">${cfg.label}</div>`,
+          iconSize: [0, 0]
+        })
+      }).addTo(map);
+
+      state.shapes.push({
+        type,
+        latlngs,
+        layers: [polyline, labelMarker]
+      });
+
+      updateLegendCounts();
+      showToast(`Added ${cfg.label} path`, cfg.stroke);
+    }
+
+    function cancelTempDrawings() {
+      if (state.tempRectLayer && map) {
+        map.removeLayer(state.tempRectLayer);
+      }
+      state.tempRectLayer = null;
+      state.isDrawingRect = false;
+      state.rectStartLatLng = null;
+
+      if (state.tempLineLayer && map) {
+        map.removeLayer(state.tempLineLayer);
+      }
+      state.tempLineLayer = null;
+      state.tempLineMarkers.forEach((m) => map && map.removeLayer(m));
+      state.tempLineMarkers = [];
+      state.activeLinePoints = [];
+
+      const finishBtn = document.getElementById('btn-finish-line');
+      if (finishBtn) finishBtn.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // HISTORY, LEGEND COUNTERS & LOCATION SEARCH
+    // =========================================================================
+    function undoLastShape() {
+      if (state.activeLinePoints.length > 0) {
+        cancelTempDrawings();
+        showToast('Canceled unfinished line', '#fbbf24');
+        return;
+      }
+      const last = state.shapes.pop();
+      if (!last) {
+        showToast('Nothing to undo', '#94a3b8');
+        return;
+      }
+      last.layers.forEach((layer) => map && map.removeLayer(layer));
+      updateLegendCounts();
+      showToast('Removed last footprint item', '#38bdf8');
+    }
+
+    function clearAllShapes() {
+      cancelTempDrawings();
+      if (state.shapes.length === 0) {
+        showToast('Map is already clear', '#94a3b8');
+        return;
+      }
+      state.shapes.forEach((item) => {
+        item.layers.forEach((layer) => map && map.removeLayer(layer));
+      });
+      state.shapes = [];
+      updateLegendCounts();
+      showToast('Cleared all footprint markings', '#fb7185');
+    }
+
+    function updateLegendCounts() {
+      const counts = { parking: 0, building: 0, service: 0, mainroad: 0 };
+      state.shapes.forEach((s) => {
+        if (counts[s.type] !== undefined) counts[s.type]++;
+      });
+
+      const elPark = document.getElementById('count-parking');
+      const elBldg = document.getElementById('count-building');
+      const elServ = document.getElementById('count-service');
+      const elRoad = document.getElementById('count-mainroad');
+      const elTotal = document.getElementById('total-zones-pill');
+
+      if (elPark) elPark.textContent = counts.parking;
+      if (elBldg) elBldg.textContent = counts.building;
+      if (elServ) elServ.textContent = counts.service;
+      if (elRoad) elRoad.textContent = counts.mainroad;
+      if (elTotal) {
+        const total = state.shapes.length;
+        elTotal.textContent = `${total} ${total === 1 ? 'Zone' : 'Zones'}`;
+      }
+    }
+
+    function updateCoordinateReadout() {
+      if (!map) return;
+      const c = map.getCenter();
+      const z = map.getZoom();
+      const coordsEl = document.getElementById('coords-readout');
+      const zoomEl = document.getElementById('zoom-readout');
+      if (coordsEl) coordsEl.textContent = `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`;
+      if (zoomEl) zoomEl.textContent = `Z${z}`;
+    }
+
+    function flyToPreset(label, lat, lng, zoom) {
+      state.locationName = label;
+      const inp = document.getElementById('location-search-input');
+      if (inp) inp.value = label;
+      if (map) {
+        map.flyTo([lat, lng], zoom, { duration: 1.1 });
+      }
+      setTool('move');
+      showToast(`Flew to ${label}`, '#38bdf8');
+    }
+
+    async function handleLocationSearch(event) {
+      event.preventDefault();
+      const inp = document.getElementById('location-search-input');
+      const btn = document.getElementById('btn-search-go');
+      const query = inp ? inp.value.trim() : '';
+      if (!query) return;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '...';
+      }
+
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+        const resp = await fetch(url, { headers: { Accept: 'application/json' } });
+        const results = await resp.json();
+
+        if (results && results.length > 0) {
+          const hit = results[0];
+          const lat = parseFloat(hit.lat);
+          const lng = parseFloat(hit.lon);
+          state.locationName = query;
+          if (map) {
+            map.flyTo([lat, lng], 17, { duration: 1.2 });
+          }
+          setTool('move');
+          showToast(`Located: ${query}`, '#34d399');
+        } else {
+          showToast('Location not found — try adding city & state', '#fbbf24');
+        }
+      } catch (err) {
+        showToast('Search unavailable — try a preset or pan manually', '#fb7185');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Fly To';
+        }
+      }
+    }
+
+    function openInGoogleEarth() {
+      if (!map) return;
+      const c = map.getCenter();
+      const z = map.getZoom();
+      const dist = Math.max(250, Math.round(40000000 / Math.pow(2, z)));
+      const earthUrl = `https://earth.google.com/web/@${c.lat.toFixed(6)},${c.lng.toFixed(6)},120a,${dist}d,35y,0h,0t,0r`;
+      window.open(earthUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function showToast(message, dotColor = '#38bdf8') {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      const dot = document.getElementById('toast-dot');
+      if (!box || !text || !dot) return;
+
+      text.textContent = message;
+      dot.style.backgroundColor = dotColor;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-2');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 16:9 SLIDE 03 PNG EXPORTER (MATCHES EXACT DISPLAYED MAP WINDOW)
+    // =========================================================================
+    function loadTileImage(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function exportSlide03PNG() {
+      if (!map) return;
+      const exportBtn = document.getElementById('btn-export-png');
+      if (exportBtn) {
+        exportBtn.disabled = true;
+        exportBtn.innerHTML = '<span>⏳ Rendering PNG...</span>';
+      }
+
+      try {
+        // Match the exact pixel dimensions and viewport bounds of the visible #map window
+        const mapSize = map.getSize();
+        const W = Math.max(800, Math.round(mapSize.x));
+        const H = Math.max(450, Math.round(mapSize.y));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Dark studio backdrop
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, W, H);
+
+        // Exact top-left world pixel coordinate of the visible #map container
+        const zoom = map.getZoom();
+        const topLeftWorld = map.getPixelOrigin();
+        const pixelBounds = map.getPixelBounds();
+        const offsetX = pixelBounds.min.x - topLeftWorld.x;
+        const offsetY = pixelBounds.min.y - topLeftWorld.y;
+
+        const tileSize = 256;
+        const minTileX = Math.floor(pixelBounds.min.x / tileSize);
+        const maxTileX = Math.floor((pixelBounds.min.x + W) / tileSize);
+        const minTileY = Math.floor(pixelBounds.min.y / tileSize);
+        const maxTileY = Math.floor((pixelBounds.min.y + H) / tileSize);
+
+        const satPromises = [];
+        const labelPromises = [];
+
+        for (let tx = minTileX; tx <= maxTileX; tx++) {
+          for (let ty = minTileY; ty <= maxTileY; ty++) {
+            const satUrl = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${tx}`;
+            const refUrl = `https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/${zoom}/${ty}/${tx}`;
+            satPromises.push(loadTileImage(satUrl).then((img) => ({ img, tx, ty })));
+            labelPromises.push(loadTileImage(refUrl).then((img) => ({ img, tx, ty })));
+          }
+        }
+
+        const [satTiles, refTiles] = await Promise.all([
+          Promise.all(satPromises),
+          Promise.all(labelPromises),
+        ]);
+
+        // 1. Render base satellite imagery tiles 1:1 with visible window
+        satTiles.forEach(({ img, tx, ty }) => {
+          if (!img) return;
+          const dx = tx * tileSize - pixelBounds.min.x;
+          const dy = ty * tileSize - pixelBounds.min.y;
+          ctx.drawImage(img, dx, dy, tileSize + 0.5, tileSize + 0.5);
+        });
+
+        // 2. Render street/place reference overlay at matching 0.72 opacity
+        ctx.save();
+        ctx.globalAlpha = 0.72;
+        refTiles.forEach(({ img, tx, ty }) => {
+          if (!img) return;
+          const dx = tx * tileSize - pixelBounds.min.x;
+          const dy = ty * tileSize - pixelBounds.min.y;
+          ctx.drawImage(img, dx, dy, tileSize + 0.5, tileSize + 0.5);
+        });
+        ctx.restore();
+
+        // Helper: Convert LatLng -> Exact Visible Container Pixel (1:1 with screen)
+        const toContainerXY = (latlng) => {
+          const pt = map.latLngToContainerPoint(latlng);
+          return { x: pt.x, y: pt.y };
+        };
+
+        // 3. Draw all anchored footprints and roads at exact screen positions
+        state.shapes.forEach((shape) => {
+          const cfg = TOOL_CONFIG[shape.type];
+          if (!cfg) return;
+
+          if (shape.bounds) {
+            const nw = toContainerXY(shape.bounds.getNorthWest());
+            const se = toContainerXY(shape.bounds.getSouthEast());
+            const rx = Math.min(nw.x, se.x);
+            const ry = Math.min(nw.y, se.y);
+            const rw = Math.abs(se.x - nw.x);
+            const rh = Math.abs(se.y - nw.y);
+
+            ctx.save();
+            ctx.fillStyle = cfg.fill;
+            ctx.globalAlpha = cfg.fillOpacity || 0.35;
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = cfg.stroke;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(rx, ry, rw, rh);
+            ctx.restore();
+
+            drawExportPill(ctx, rx + rw / 2, ry + rh / 2, cfg.label.toUpperCase(), cfg.stroke);
+          } else if (shape.latlngs && shape.latlngs.length >= 2) {
+            const pts = shape.latlngs.map(toContainerXY);
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+            ctx.strokeStyle = cfg.stroke;
+            ctx.lineWidth = cfg.weight || 6;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (cfg.dashArray) ctx.setLineDash([10, 8]);
+            ctx.stroke();
+            ctx.restore();
+
+            const midIdx = Math.floor(pts.length / 2);
+            const mid = pts.length === 2
+              ? { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }
+              : pts[midIdx];
+            drawExportPill(ctx, mid.x, mid.y, cfg.label.toUpperCase(), cfg.stroke);
+          }
+        });
+
+        // 4. Top Location Title Header Pill
+        const headerH = 68;
+        ctx.fillStyle = 'rgba(9, 13, 22, 0.88)';
+        ctx.fillRect(0, 0, W, headerH);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '800 12px Inter, sans-serif';
+        ctx.fillText('DATA SHEET 03 • SATELLITE FOOTPRINT ANALYSIS', 24, 24);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 22px Inter, sans-serif';
+        ctx.fillText(state.locationName || 'Real-World Site Footprint', 24, 52);
+
+        // 5. Bottom-Left Legend Card matching the live on-screen legend position
+        const lx = 20;
+        const lw = 260;
+        const lh = 156;
+        const ly = H - lh - 20;
+
+        ctx.fillStyle = 'rgba(9, 13, 22, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(lx, ly, lw, lh, 16);
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '800 11px Inter, sans-serif';
+        ctx.fillText('FOOTPRINT LEGEND', lx + 16, ly + 24);
+
+        const legendItems = [
+          { label: 'Parking Lot', color: '#3b82f6', dash: false },
+          { label: 'Main Building', color: '#f43f5e', dash: false },
+          { label: 'Service Access', color: '#fbbf24', dash: true },
+          { label: 'Main Public Road', color: '#10b981', dash: false },
+        ];
+
+        legendItems.forEach((item, idx) => {
+          const rowY = ly + 52 + idx * 25;
+          ctx.save();
+          ctx.strokeStyle = item.color;
+          ctx.lineWidth = 4;
+          if (item.dash) ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(lx + 16, rowY - 4);
+          ctx.lineTo(lx + 40, rowY - 4);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '700 13px Inter, sans-serif';
+          ctx.fillText(item.label, lx + 50, rowY);
+        });
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = 'Slide-03-Footprint-Analysis.png';
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast('Exported exact visible map view (Slide-03-Footprint-Analysis.png)', '#34d399');
+      } catch (err) {
+        showToast('Export error — try zooming slightly and retry', '#fb7185');
+      } finally {
+        if (exportBtn) {
+          exportBtn.disabled = false;
+          exportBtn.innerHTML = '<span>📸 Export Slide 03 PNG</span>';
+        }
+      }
+    }
+
+    function drawExportPill(ctx, cx, cy, text, bgHex) {
+      ctx.save();
+      ctx.font = '800 11px Inter, sans-serif';
+      const tw = ctx.measureText(text).width;
+      const pw = tw + 20;
+      const ph = 24;
+      ctx.fillStyle = bgHex;
+      ctx.beginPath();
+      ctx.roundRect(cx - pw / 2, cy - ph / 2, pw, ph, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy + 0.5);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // STARTUP ON DOM READY
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      ensureLeafletAndStart();
+    });
+  </script>
+</body>
+</html>
