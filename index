@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Public Space Design — Mission Control</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    :root {
+      --bg-void: #020617;
+      --bg-slate: #0F172A;
+      --bg-card: #1E293B;
+      --accent-yellow: #FACC15;
+      --accent-yellow-hover: #EAB308;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Architectural subtle grid background */
+    .blueprint-grid {
+      background-size: 36px 36px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+
+    /* Stage visibility */
+    .stage-view {
+      display: none;
+    }
+    .stage-view.active {
+      display: flex;
+    }
+
+    /* Module iframe sizing */
+    .module-iframe {
+      width: 100%;
+      height: calc(100vh - 64px);
+      border: 0;
+      display: block;
+      background: #0F172A;
+    }
+
+    .workspace-expanded .module-iframe {
+      height: calc(100vh - 44px);
+    }
+
+    /* Hide horizontal scrollbar on tab strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F172A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="blueprint-grid min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       STAGE 1: STUDENT ENTRY GATE (DEFAULT SPLASH SCREEN)
+       ===================================================================== -->
+  <section id="stage-entry-gate" class="stage-view active flex-col justify-between min-h-screen w-full px-6 py-8 md:px-12">
+    <!-- Top Studio Badge -->
+    <header class="max-w-6xl w-full mx-auto flex items-center justify-between border-b border-slate-800 pb-5">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-yellow-400 text-slate-950 font-black flex items-center justify-center text-sm tracking-tighter shadow-lg shadow-yellow-400/20">
+          PSD
+        </div>
+        <div>
+          <span class="font-mono-code text-xs uppercase tracking-widest text-yellow-400 block">Architectural Studio</span>
+          <h1 class="text-sm font-bold tracking-tight text-slate-100">PUBLIC SPACE DESIGN // MISSION CONTROL</h1>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 text-xs font-mono-code text-slate-400 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>MODULES 01–06 LIVE</span>
+      </div>
+    </header>
+
+    <!-- Center Hero Question -->
+    <main class="max-w-4xl w-full mx-auto my-auto py-12">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700/80 text-xs font-mono-code text-yellow-400 mb-6">
+        <span>STUDENT ENTRY GATE</span>
+        <span class="text-slate-600">•</span>
+        <span>4-WEEK CUMULATIVE PORTFOLIO</span>
+      </div>
+
+      <h2 class="text-4xl sm:text-6xl font-black tracking-tight text-white leading-[1.08] mb-5">
+        Have you started your project yet?
+      </h2>
+      <p class="text-slate-300 text-lg sm:text-xl max-w-2xl leading-relaxed mb-10">
+        Every Data Sheet you complete exports a <strong class="text-white">16:9 PNG blueprint slide</strong> for your final presentation. Choose your starting route below.
+      </p>
+
+      <!-- Big Yellow & White Action Buttons -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- NO -> START PROJECT (ONBOARDING) -->
+        <button
+          onclick="openOnboarding()"
+          class="group text-left p-7 sm:p-8 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 transition-all duration-200 shadow-2xl shadow-yellow-400/15 hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-yellow-400/50 cursor-pointer"
+        >
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono-code text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-slate-950/10 text-slate-950">
+              NEW DESIGNER
+            </span>
+            <span class="text-2xl font-black transition-transform group-hover:translate-x-1">➔</span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-black tracking-tight mb-2">
+            Start Project
+          </div>
+          <p class="text-slate-900/85 font-medium text-sm sm:text-base leading-snug">
+            No, I’m starting from the beginning. Open the studio briefing &amp; 3-question Readiness Gate.
+          </p>
+        </button>
+
+        <!-- YES -> CONTINUE PROJECT (MODULE BLOCKS PICKER) -->
+        <button
+          onclick="openModulePicker()"
+          class="group text-left p-7 sm:p-8 rounded-2xl bg-white hover:bg-slate-100 text-slate-950 transition-all duration-200 shadow-2xl shadow-black/40 hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-white/40 cursor-pointer"
+        >
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono-code text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-slate-900/10 text-slate-800">
+              RETURNING DESIGNER
+            </span>
+            <span class="text-2xl font-black transition-transform group-hover:translate-x-1">➔</span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-black tracking-tight mb-2">
+            Continue Project
+          </div>
+          <p class="text-slate-700 font-medium text-sm sm:text-base leading-snug">
+            Yes, I’ve already passed onboarding. Jump straight to the Data Sheet module where I left off.
+          </p>
+        </button>
+      </div>
+    </main>
+
+    <!-- Bottom Footer Note -->
+    <footer class="max-w-6xl w-full mx-auto pt-5 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-mono-code">
+      <span>MODULES: Buildy • Express • Footprint • Map Drawing Guide • Construction • Hiring</span>
+      <span>EXPORT FORMAT: 16:9 PNG SLIDES</span>
+    </footer>
+  </section>
+
+
+  <!-- =====================================================================
+       STAGE 2: FULL-SCREEN ONBOARDING MODULE (modules/onboardingpsd.html)
+       ===================================================================== -->
+  <section id="stage-onboarding" class="stage-view flex-col min-h-screen w-full bg-slate-950">
+    <!-- Slim Control Bar -->
+    <div class="h-14 px-4 sm:px-6 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3">
+        <button
+          onclick="showStage('stage-entry-gate')"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+        >
+          <span>←</span>
+          <span>Entry Gate</span>
+        </button>
+        <span class="hidden sm:inline-block font-mono-code text-xs text-yellow-400">
+          ONBOARDING // modules/onboardingpsd.html
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          onclick="launchModule('sheet-01')"
+          class="px-3.5 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-extrabold tracking-tight transition cursor-pointer"
+        >
+          Ready? Enter Data Sheet 01 ➔
+        </button>
+      </div>
+    </div>
+
+    <!-- Isolated Onboarding Iframe -->
+    <iframe
+      id="frame-onboarding"
+      title="Onboarding & Readiness Quiz"
+      class="w-full flex-1 border-0 bg-slate-950"
+      style="height: calc(100vh - 56px);"
+    ></iframe>
+  </section>
+
+
+  <!-- =====================================================================
+       STAGE 3: RETURNING DESIGNER MODULE PICKER
+       ===================================================================== -->
+  <section id="stage-module-picker" class="stage-view flex-col justify-between min-h-screen w-full px-6 py-8 md:px-12">
+    <header class="max-w-6xl w-full mx-auto flex items-center justify-between border-b border-slate-800 pb-5">
+      <button
+        onclick="showStage('stage-entry-gate')"
+        class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-2 transition cursor-pointer"
+      >
+        <span>←</span>
+        <span>Back to Start / Continue Gate</span>
+      </button>
+      <span class="font-mono-code text-xs text-yellow-400 uppercase tracking-wider">Returning Designer Directory</span>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto my-auto py-10">
+      <div class="mb-8">
+        <span class="font-mono-code text-xs uppercase tracking-widest text-yellow-400 block mb-2">Select Active Data Sheet</span>
+        <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-white">Choose Where You Left Off</h2>
+        <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
+          Pick any studio module below to resume your work and export its matching presentation slide.
+        </p>
+      </div>
+
+      <!-- 6-Module Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Module 01: Buildy -->
+        <button
+          onclick="launchModule('sheet-01')"
+          class="group text-left p-6 rounded-2xl bg-slate-900/90 hover:bg-slate-800/95 border border-slate-700/80 hover:border-yellow-400 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded bg-yellow-400/15 text-yellow-400 border border-yellow-400/30">
+                DATA SHEET 01
+              </span>
+              <span class="font-mono-code text-xs text-slate-400">SLIDE 01 PNG</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-white group-hover:text-yellow-400 transition mb-2">
+              Buildy: Space Designer
+            </h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Define your venue name, land scale, 3 anchor builds, support amenities, and 7×5 site layout.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-yellow-400">
+            <span>LAUNCH MODULE</span>
+            <span class="transition-transform group-hover:translate-x-1">➔</span>
+          </div>
+        </button>
+
+        <!-- Module 02: Express (Market Analysis) -->
+        <button
+          onclick="launchModule('sheet-02')"
+          class="group text-left p-6 rounded-2xl bg-slate-900/90 hover:bg-slate-800/95 border border-slate-700/80 hover:border-yellow-400 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded bg-yellow-400/15 text-yellow-400 border border-yellow-400/30">
+                DATA SHEET 02
+              </span>
+              <span class="font-mono-code text-xs text-slate-400">SLIDE 02 PNG</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-white group-hover:text-yellow-400 transition mb-2">
+              Express: Market Analysis
+            </h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Research 3 real-world benchmark venues, inspect Mel’s &amp; Canobie examples, and build Slide 02 in Adobe Express.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-yellow-400">
+            <span>OPEN STUDIO GUIDE</span>
+            <span class="transition-transform group-hover:translate-x-1">➔</span>
+          </div>
+        </button>
+
+        <!-- Module 03: Satellite Footprint -->
+        <button
+          onclick="launchModule('sheet-03')"
+          class="group text-left p-6 rounded-2xl bg-slate-900/90 hover:bg-slate-800/95 border border-slate-700/80 hover:border-yellow-400 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded bg-yellow-400/15 text-yellow-400 border border-yellow-400/30">
+                DATA SHEET 03
+              </span>
+              <span class="font-mono-code text-xs text-slate-400">SLIDE 03 PNG</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-white group-hover:text-yellow-400 transition mb-2">
+              Satellite Footprint Studio
+            </h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Trace Parking, Building, Service Road, and Main Road zones over live satellite maps to measure land ratios.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-yellow-400">
+            <span>LAUNCH MODULE</span>
+            <span class="transition-transform group-hover:translate-x-1">➔</span>
+          </div>
+        </button>
+
+        <!-- Module 04: Map Drawing Guide -->
+        <button
+          onclick="launchModule('sheet-04')"
+          class="group text-left p-6 rounded-2xl bg-slate-900/90 hover:bg-slate-800/95 border border-slate-700/80 hover:border-yellow-400 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded bg-yellow-400/15 text-yellow-400 border border-yellow-400/30">
+                DATA SHEET 04
+              </span>
+              <span class="font-mono-code text-xs text-slate-400">SLIDE 04 PNG</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-white group-hover:text-yellow-400 transition mb-2">
+              Map Drawing Guide
+            </h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Draft your physical graph-paper site blueprint, verify scale proportions, and complete the quality check.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-yellow-400">
+            <span>LAUNCH MODULE</span>
+            <span class="transition-transform group-hover:translate-x-1">➔</span>
+          </div>
+        </button>
+
+        <!-- Module 05: Construction & Budget Studio -->
+        <button
+          onclick="launchModule('sheet-05')"
+          class="group text-left p-6 rounded-2xl bg-slate-900/90 hover:bg-slate-800/95 border border-slate-700/80 hover:border-emerald-400 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded bg-emerald-400/15 text-emerald-400 border border-emerald-400/30">
+                DATA SHEET 05
+              </span>
+              <span class="font-mono-code text-xs text-slate-400">SLIDE 05 PNG</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-white group-hover:text-emerald-400 transition mb-2">
+              Construction &amp; Build Studio
+            </h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Estimate site development costs, phasing schedules, structural materials, and export Slide 05.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-emerald-400">
+            <span>LAUNCH MODULE</span>
+            <span class="transition-transform group-hover:translate-x-1">➔</span>
+          </div>
+        </button>
+
+        <!-- Module 06: Hiring & Staffing Studio -->
+        <button
+          onclick="launchModule('sheet-06')"
+          class="group text-left p-6 rounded-2xl bg-slate-900/90 hover:bg-slate-800/95 border border-slate-700/80 hover:border-sky-400 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded bg-sky-400/15 text-sky-400 border border-sky-400/30">
+                DATA SHEET 06
+              </span>
+              <span class="font-mono-code text-xs text-slate-400">SLIDE 06 PNG + CSV</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-white group-hover:text-sky-400 transition mb-2">
+              Hiring &amp; Staffing Studio
+            </h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Build your department headcount, draft candidates, calculate annual payroll, and export Slide 06 + Roster CSV.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-sky-400">
+            <span>LAUNCH MODULE</span>
+            <span class="transition-transform group-hover:translate-x-1">➔</span>
+          </div>
+        </button>
+      </div>
+    </main>
+
+    <footer class="max-w-6xl w-full mx-auto pt-5 border-t border-slate-800/80 text-xs text-slate-500 font-mono-code flex justify-between">
+      <span>PUBLIC SPACE DESIGN // MISSION CONTROL</span>
+      <span>NEED A REFRESHER? RETURN TO ENTRY GATE</span>
+    </footer>
+  </section>
+
+
+  <!-- =====================================================================
+       STAGE 4: FRAMED MISSION CONTROL WORKSPACE
+       ===================================================================== -->
+  <section id="stage-workspace" class="stage-view flex-col min-h-screen w-full">
+    <!-- Sticky Top Navigation Bar -->
+    <header id="mc-topbar" class="sticky top-0 z-40 h-16 px-3 sm:px-6 bg-slate-950/95 backdrop-blur border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+      <!-- Left: Gate & Picker Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          onclick="showStage('stage-entry-gate')"
+          title="Return to Start / Continue Gate"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/90 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+          <span class="hidden md:inline">Entry Gate</span>
+          <span class="md:hidden">Gate</span>
+        </button>
+
+        <button
+          onclick="openModulePicker()"
+          title="Open All Module Blocks"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/90 text-slate-300 text-xs font-semibold transition cursor-pointer"
+        >
+          All Blocks
+        </button>
+      </div>
+
+      <!-- Center: Step Switcher Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto py-1 no-scrollbar">
+        <button
+          id="tab-sheet-01"
+          onclick="launchModule('sheet-01')"
+          class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer"
+        >
+          01 Buildy
+        </button>
+        <button
+          id="tab-sheet-02"
+          onclick="launchModule('sheet-02')"
+          class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer"
+        >
+          02 Express
+        </button>
+        <button
+          id="tab-sheet-03"
+          onclick="launchModule('sheet-03')"
+          class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer"
+        >
+          03 Footprint
+        </button>
+        <button
+          id="tab-sheet-04"
+          onclick="launchModule('sheet-04')"
+          class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer"
+        >
+          04 Map Guide
+        </button>
+        <button
+          id="tab-sheet-05"
+          onclick="launchModule('sheet-05')"
+          class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer"
+        >
+          05 Construction
+        </button>
+        <button
+          id="tab-sheet-06"
+          onclick="launchModule('sheet-06')"
+          class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer"
+        >
+          06 Hiring
+        </button>
+      </nav>
+
+      <!-- Right: Active Module Path Indicator & Expand Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span
+          id="active-module-badge"
+          class="hidden xl:inline-block px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 text-xs font-mono-code"
+        >
+          modules/buildy.html
+        </span>
+
+        <button
+          id="btn-expand-workspace"
+          onclick="toggleWorkspaceExpand()"
+          title="Toggle Full-Height Workspace"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition cursor-pointer"
+        >
+          ⛶
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         PANE 01: BUILDY DATA SHEET (modules/buildy.html)
+         =================================================================== -->
+    <div id="pane-sheet-01" class="workspace-pane hidden flex-1 w-full">
+      <iframe
+        id="frame-sheet-01"
+        title="Data Sheet 01: Buildy Public Space Designer"
+        class="module-iframe"
+      ></iframe>
+    </div>
+
+    <!-- ===================================================================
+         PANE 02: EXPRESS — MARKET ANALYSIS STUDIO (NATIVE GUIDE)
+         =================================================================== -->
+    <div id="pane-sheet-02" class="workspace-pane hidden flex-1 w-full overflow-y-auto py-8 px-4 sm:px-8">
+      <div class="max-w-5xl mx-auto space-y-8">
+        <!-- Header Banner -->
+        <div class="p-6 sm:p-8 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <div class="inline-flex items-center gap-2 font-mono-code text-xs text-yellow-400 uppercase tracking-wider mb-2">
+              <span>DATA SHEET 02</span>
+              <span>•</span>
+              <span>PORTFOLIO SLIDE 02</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              Market Analysis in Adobe Express
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
+              Research <strong class="text-white">3 real-world public spaces</strong> similar to your concept, compare their layout and visitor appeal, and export your comparison board as <strong class="text-yellow-400">Slide 02 (16:9 PNG)</strong>.
+            </p>
+          </div>
+
+          <a
+            href="https://new.express.adobe.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="shrink-0 px-5 py-3.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-sm tracking-tight shadow-lg shadow-yellow-400/15 transition text-center"
+          >
+            Open Adobe Express ↗
+          </a>
+        </div>
+
+        <!-- 3-Step Student Workflow -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="p-5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="font-mono-code text-xs font-bold text-yellow-400 block mb-2">STEP 01 // RESEARCH</span>
+            <h3 class="font-bold text-white text-base mb-1.5">Pick 3 Comparable Venues</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Find 3 real parks, plazas, entertainment centers, or waterfronts on Google Maps/Earth. Capture a top-down or hero photo of each.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="font-mono-code text-xs font-bold text-yellow-400 block mb-2">STEP 02 // COMPARE</span>
+            <h3 class="font-bold text-white text-base mb-1.5">Build a 3-Column Board</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Sign into Adobe Express with your school Google account. Create a <strong class="text-slate-200">16:9 Presentation Slide</strong> with 3 side-by-side columns: Venue Name, Key Strengths, and 1 Design Gap you will improve.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="font-mono-code text-xs font-bold text-yellow-400 block mb-2">STEP 03 // EXPORT</span>
+            <h3 class="font-bold text-white text-base mb-1.5">Download Slide 02 PNG</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Download your finished slide as a <strong class="text-slate-200">PNG</strong> and save it to your project portfolio folder right after Slide 01 (Buildy).
+            </p>
+          </div>
+        </div>
+
+        <!-- Slide 02 Visual Wireframe Blueprint -->
+        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono-code text-xs text-slate-400 uppercase tracking-wider">SLIDE 02 TARGET LAYOUT (16:9 WIDESCREEN)</span>
+            <span class="font-mono-code text-xs text-yellow-400">3 BENCHMARK COLUMNS</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-700/70">
+              <div class="h-24 rounded bg-slate-800 mb-3 flex items-center justify-center text-xs font-mono-code text-slate-400">
+                [ VENUE 1 PHOTO ]
+              </div>
+              <div class="font-bold text-sm text-white mb-1">1. Local Competitor</div>
+              <div class="text-xs text-slate-400">• Main attraction<br>• What works well<br>• Missing amenity</div>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-700/70">
+              <div class="h-24 rounded bg-slate-800 mb-3 flex items-center justify-center text-xs font-mono-code text-slate-400">
+                [ VENUE 2 PHOTO ]
+              </div>
+              <div class="font-bold text-sm text-white mb-1">2. Regional Benchmark</div>
+              <div class="text-xs text-slate-400">• Main attraction<br>• What works well<br>• Missing amenity</div>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-700/70">
+              <div class="h-24 rounded bg-slate-800 mb-3 flex items-center justify-center text-xs font-mono-code text-slate-400">
+                [ VENUE 3 PHOTO ]
+              </div>
+              <div class="font-bold text-sm text-white mb-1">3. Aspirational Model</div>
+              <div class="text-xs text-slate-400">• Main attraction<br>• What works well<br>• Missing amenity</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Example Reference Boards -->
+        <div>
+          <h3 class="font-mono-code text-xs uppercase tracking-widest text-yellow-400 mb-3">
+            STUDENT BENCHMARK EXAMPLES
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Example 1: Mel's Funway Park -->
+            <div class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 flex flex-col">
+              <div class="aspect-video bg-slate-950 relative overflow-hidden flex items-center justify-center">
+                <img
+                  src="https://drive.google.com/thumbnail?id=1b80088V8H48vE2jS0iA4Q6Z58j7D6x5L&sz=w1000"
+                  data-gdrive-id="1b80088V8H48vE2jS0iA4Q6Z58j7D6x5L"
+                  onerror="handleGDriveImageFallback(this)"
+                  alt="Mel's Funway Park Market Analysis Example"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+              <div class="p-4 flex items-center justify-between">
+                <div>
+                  <h4 class="font-bold text-white text-sm">Example A: Mel’s Funway Park</h4>
+                  <p class="text-xs text-slate-400">Multi-attraction entertainment layout &amp; circulation notes</p>
+                </div>
+                <span class="font-mono-code text-[11px] px-2 py-1 rounded bg-slate-800 text-slate-300">REF 01</span>
+              </div>
+            </div>
+
+            <!-- Example 2: Canobie Lake Park -->
+            <div class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 flex flex-col">
+              <div class="aspect-video bg-slate-950 relative overflow-hidden flex items-center justify-center">
+                <img
+                  src="https://drive.google.com/thumbnail?id=19v8R3kL7pQ2mN5xT1wY6zC4bV8nM0jK9&sz=w1000"
+                  data-gdrive-id="19v8R3kL7pQ2mN5xT1wY6zC4bV8nM0jK9"
+                  onerror="handleGDriveImageFallback(this)"
+                  alt="Canobie Lake Park Market Analysis Example"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+              <div class="p-4 flex items-center justify-between">
+                <div>
+                  <h4 class="font-bold text-white text-sm">Example B: Canobie Lake Park</h4>
+                  <p class="text-xs text-slate-400">Anchor zoning, lakeside flow &amp; guest amenity breakdown</p>
+                </div>
+                <span class="font-mono-code text-[11px] px-2 py-1 rounded bg-slate-800 text-slate-300">REF 02</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 02 Quality Self-Check & Next Step -->
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div class="space-y-2.5">
+            <h3 class="font-bold text-white text-base">Slide 02 Readiness Checklist</h3>
+            <label class="flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer">
+              <input type="checkbox" class="w-4 h-4 accent-yellow-400 rounded" />
+              <span>All 3 real-world venues include clear photos and location names</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer">
+              <input type="checkbox" class="w-4 h-4 accent-yellow-400 rounded" />
+              <span>Each venue lists specific strengths and at least one design gap</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer">
+              <input type="checkbox" class="w-4 h-4 accent-yellow-400 rounded" />
+              <span>Exported from Adobe Express as a 16:9 PNG for Slide 02</span>
+            </label>
+          </div>
+
+          <button
+            onclick="launchModule('sheet-03')"
+            class="shrink-0 px-5 py-3 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-black text-sm transition cursor-pointer"
+          >
+            Continue to Data Sheet 03: Footprint ➔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         PANE 03: SATELLITE FOOTPRINT STUDIO (modules/footprint.html)
+         =================================================================== -->
+    <div id="pane-sheet-03" class="workspace-pane hidden flex-1 w-full">
+      <iframe
+        id="frame-sheet-03"
+        title="Data Sheet 03: Satellite Footprint Studio"
+        class="module-iframe"
+      ></iframe>
+    </div>
+
+    <!-- ===================================================================
+         PANE 04: MAP DRAWING GUIDE (modules/mapdrawguide.html)
+         =================================================================== -->
+    <div id="pane-sheet-04" class="workspace-pane hidden flex-1 w-full">
+      <iframe
+        id="frame-sheet-04"
+        title="Data Sheet 04: Map Drawing Guide"
+        class="module-iframe"
+      ></iframe>
+    </div>
+
+    <!-- ===================================================================
+         PANE 05: CONSTRUCTION & BUILD STUDIO (modules/construction.html)
+         =================================================================== -->
+    <div id="pane-sheet-05" class="workspace-pane hidden flex-1 w-full">
+      <iframe
+        id="frame-sheet-05"
+        title="Data Sheet 05: Construction & Build Studio"
+        class="module-iframe"
+      ></iframe>
+    </div>
+
+    <!-- ===================================================================
+         PANE 06: HIRING & STAFFING STUDIO (modules/hiring.html)
+         =================================================================== -->
+    <div id="pane-sheet-06" class="workspace-pane hidden flex-1 w-full">
+      <iframe
+        id="frame-sheet-06"
+        title="Data Sheet 06: Hiring & Staffing Studio"
+        class="module-iframe"
+      ></iframe>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MISSION CONTROL CONTROLLER SCRIPT
+       ===================================================================== -->
+  <script>
+    // Exact paths inside your "modules/" subfolder on GitHub
+    const MODULE_FILES = {
+      onboarding: 'modules/onboardingpsd.html',
+      'sheet-01': 'modules/buildy.html',
+      'sheet-03': 'modules/footprint.html',
+      'sheet-04': 'modules/mapdrawguide.html',
+      'sheet-05': 'modules/construction.html',
+      'sheet-06': 'modules/hiring.html'
+    };
+
+    const loadedFrames = {
+      onboarding: false,
+      'sheet-01': false,
+      'sheet-03': false,
+      'sheet-04': false,
+      'sheet-05': false,
+      'sheet-06': false
+    };
+
+    let currentActiveSheet = 'sheet-01';
+    let isWorkspaceExpanded = false;
+
+    // Switch between top-level views
+    function showStage(stageId) {
+      document.querySelectorAll('.stage-view').forEach((el) => {
+        el.classList.remove('active');
+      });
+      const target = document.getElementById(stageId);
+      if (target) {
+        target.classList.add('active');
+      }
+      window.scrollTo(0, 0);
+    }
+
+    // Launch Onboarding Splash Iframe
+    function openOnboarding() {
+      const frame = document.getElementById('frame-onboarding');
+      if (!loadedFrames.onboarding && frame) {
+        frame.src = MODULE_FILES.onboarding;
+        loadedFrames.onboarding = true;
+      }
+      showStage('stage-onboarding');
+    }
+
+    // Open Returning Designer Module Picker
+    function openModulePicker() {
+      showStage('stage-module-picker');
+    }
+
+    // Launch a specific Data Sheet inside Mission Control Workspace
+    function launchModule(sheetId) {
+      if (sheetId === 'onboarding') {
+        openOnboarding();
+        return;
+      }
+      if (sheetId === 'sheet-picker') {
+        openModulePicker();
+        return;
+      }
+
+      const validSheets = ['sheet-01', 'sheet-02', 'sheet-03', 'sheet-04', 'sheet-05', 'sheet-06'];
+      if (!validSheets.includes(sheetId)) {
+        sheetId = 'sheet-01';
+      }
+
+      currentActiveSheet = sheetId;
+      showStage('stage-workspace');
+
+      // Hide all panes and show selected pane
+      document.querySelectorAll('.workspace-pane').forEach((pane) => {
+        pane.classList.add('hidden');
+      });
+      const activePane = document.getElementById(`pane-${sheetId}`);
+      if (activePane) {
+        activePane.classList.remove('hidden');
+      }
+
+      // Lazy-load iframe src once so modules retain state when switching tabs
+      if (MODULE_FILES[sheetId] && !loadedFrames[sheetId]) {
+        const frame = document.getElementById(`frame-${sheetId}`);
+        if (frame) {
+          frame.src = MODULE_FILES[sheetId];
+          loadedFrames[sheetId] = true;
+        }
+      }
+
+      // Update top navigation tab styles
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        tab.classList.remove('bg-yellow-400', 'text-slate-950', 'shadow');
+        tab.classList.add('bg-slate-900', 'text-slate-300', 'hover:bg-slate-800');
+      });
+      const activeTab = document.getElementById(`tab-${sheetId}`);
+      if (activeTab) {
+        activeTab.classList.remove('bg-slate-900', 'text-slate-300', 'hover:bg-slate-800');
+        activeTab.classList.add('bg-yellow-400', 'text-slate-950', 'shadow');
+      }
+
+      // Update active module path badge
+      const badge = document.getElementById('active-module-badge');
+      if (badge) {
+        badge.textContent = MODULE_FILES[sheetId] ? MODULE_FILES[sheetId] : 'Native Adobe Express Guide';
+      }
+    }
+
+    // Expand/restore workspace height
+    function toggleWorkspaceExpand() {
+      isWorkspaceExpanded = !isWorkspaceExpanded;
+      const workspace = document.getElementById('stage-workspace');
+      const btn = document.getElementById('btn-expand-workspace');
+      if (isWorkspaceExpanded) {
+        workspace.classList.add('workspace-expanded');
+        btn.classList.add('bg-yellow-400', 'text-slate-950');
+        btn.classList.remove('bg-slate-900', 'text-slate-200');
+      } else {
+        workspace.classList.remove('workspace-expanded');
+        btn.classList.remove('bg-yellow-400', 'text-slate-950');
+        btn.classList.add('bg-slate-900', 'text-slate-200');
+      }
+    }
+
+    // Multi-endpoint Google Drive fallback for Market Analysis example images
+    function handleGDriveImageFallback(imgEl) {
+      const fileId = imgEl.getAttribute('data-gdrive-id');
+      const attempt = parseInt(imgEl.getAttribute('data-attempt') || '0', 10);
+      const endpoints = [
+        `https://lh3.googleusercontent.com/d/${fileId}=w1000`,
+        `https://drive.google.com/uc?export=view&id=${fileId}`
+      ];
+
+      if (attempt < endpoints.length) {
+        imgEl.setAttribute('data-attempt', String(attempt + 1));
+        imgEl.src = endpoints[attempt];
+      } else {
+        imgEl.parentElement.innerHTML =
+          '<div class="p-6 text-center text-xs font-mono-code text-slate-400">Reference board preview offline — check Google Drive sharing permissions.</div>';
+      }
+    }
+
+    // Listen for postMessage navigation events from child modules
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+
+      if (data.type === 'psd:launch-module' || data.type === 'navigate') {
+        const target = data.module || data.target || data.step;
+        if (target === 'buildy' || target === '01' || target === 'sheet-01') {
+          launchModule('sheet-01');
+        } else if (target === 'market' || target === 'express' || target === '02' || target === 'sheet-02') {
+          launchModule('sheet-02');
+        } else if (target === 'footprint' || target === '03' || target === 'sheet-03') {
+          launchModule('sheet-03');
+        } else if (target === 'mapdrawguide' || target === '04' || target === 'sheet-04') {
+          launchModule('sheet-04');
+        } else if (target === 'construction' || target === '05' || target === 'sheet-05') {
+          launchModule('sheet-05');
+        } else if (target === 'hiring' || target === '06' || target === 'sheet-06') {
+          launchModule('sheet-06');
+        } else if (target === 'picker' || target === 'sheet-picker') {
+          openModulePicker();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
